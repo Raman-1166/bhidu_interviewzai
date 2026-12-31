@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bhidu 3D avatar</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+html,body{margin:0;background:#1b1e23;color:#e9ebee;font-family:system-ui,sans-serif;text-align:center}
+#bhidu{width:100%;max-width:420px;height:420px;margin:auto}
+button{padding:10px 16px;border:0;border-radius:6px;background:#a9c1e2;color:#101215;cursor:pointer;margin:4px 2px;font-weight:500}
+html.embed,body.embed{height:100%;overflow:hidden}
+body.embed #bhidu{max-width:none;height:100vh}
+body.embed button{display:none}
+</style></head><body>
+<div id="bhidu"></div>
+<button id="talk">Test talking</button>
+<button data-mood="hello">Hello</button>
+<button data-mood="listen">Listen</button>
+<button data-mood="great">Great</button>
+<button data-mood="okay">Okay</button>
+<button data-mood="think">Think</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const embedded=new URLSearchParams(location.search).get("embed")==="1"||window.self!==window.top;
+if(embedded){document.documentElement.classList.add("embed");document.body.classList.add("embed")}
+function notifyParent(status){try{if(window.parent&&window.parent!==window)window.parent.postMessage({bhiduAvatar:status},location.origin)}catch(e){}}
+try{
+if(typeof THREE==="undefined")throw new Error("Three.js failed to load");
+const box=document.getElementById("bhidu");
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,.1,100);
+camera.position.set(0,-.32,11.6);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+box.appendChild(renderer.domElement);
+function resize(){const w=box.clientWidth,h=box.clientHeight;if(w<=0||h<=0)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(box);resize();
+
+// Soft studio lighting: warm key + cool fill + subtle ice-blue rim
+scene.add(new THREE.HemisphereLight(0xf7f9fc,0x2c3e52,.92));
+const key=new THREE.DirectionalLight(0xfff4e6,.65);key.position.set(3.2,4.5,5.5);scene.add(key);
+const rim=new THREE.DirectionalLight(0xa9c1e2,.48);rim.position.set(-4,2.8,-4);scene.add(rim);
+
+function add(parent,geo,color,x,y,z,sx=1,sy=1,sz=1,matOpts={}){
+  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.58,...matOpts}));
+  m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;
+}
+const ball=r=>new THREE.SphereGeometry(r,40,32);
+const SKIN=0xd99a6c,HAIR=0x241a17,SHIRT=0x1f3a5f,DARK=0x111111;
+
+// whole body group (breathing & posture lean)
+const body=new THREE.Group();scene.add(body);
+
+// torso & neck
+const torso=new THREE.LatheGeometry([[0,-3.6],[1.02,-3.6],[1.0,-2.9],[1.12,-2.2],[1.3,-1.75],[1.28,-1.5],[1.0,-1.28],[.55,-1.12],[.33,-1.08],[0,-1.08]].map(a=>new THREE.Vector2(a[0],a[1])),64);
+add(body,torso,SHIRT,0,0,0,1,1,.55,{roughness:.72});
+add(body,new THREE.CylinderGeometry(.34,.37,.6,32),SKIN,0,-.86,0);
+add(body,new THREE.TorusGeometry(.39,.065,16,48),0xffffff,0,-1.09,0,1,.85,1).rotation.x=Math.PI/2;
+
+// head
+const head=new THREE.Group();head.position.y=.25;body.add(head);
+const skull=new THREE.SphereGeometry(1.1,64,48),P=skull.attributes.position;
+for(let i=0;i<P.count;i++){const y=P.getY(i)/1.1,k=y<0?1-.3*y*y:1;P.setXYZ(i,P.getX(i)*k*.95,P.getY(i)*1.12,P.getZ(i)*(y<0?1-.12*y*y:1)*.95)}
+skull.computeVertexNormals();add(head,skull,SKIN,0,0,0,1,1,1,{roughness:.56});
+add(head,new THREE.SphereGeometry(1.14,64,32,Math.PI*.95,Math.PI*1.1,Math.PI*.25,Math.PI*.3),HAIR,0,0,-.03,.96,1.1,.96,{roughness:.8});
+
+// rosy cheeks (warm up on hello/great/okay)
+const cheekMat=new THREE.MeshBasicMaterial({color:0xe57368,transparent:true,opacity:.14,depthWrite:false});
+const cheeks=[-.56,.56].map(x=>{
+  const c=new THREE.Mesh(ball(.18),cheekMat);
+  c.position.set(x,-.2,.92);c.scale.set(1.2,.68,.3);head.add(c);return c;
+});
+
+// eyes with movable pupils + independent arched eyebrows
+const brows=[];
+const pupils=[];
+const eyelids=[];
+const eyes=[-.4,.4].map((x,idx)=>{
+  const eye=new THREE.Group();eye.position.set(x,.1,1.0);head.add(eye);
+  add(eye,ball(.195),0xffffff,0,0,0,1,1,.6,{roughness:.25});
+  const pupil=new THREE.Group();pupil.position.set(0,0,.105);eye.add(pupil);
+  add(pupil,ball(.102),DARK,0,0,0,1,1,.55,{roughness:.15});
+  add(pupil,ball(.034),0xffffff,.036,.04,.05,{roughness:.1});
+  add(pupil,ball(.016),0xffffff,-.03,-.035,.048,{roughness:.1});
+  pupils.push(pupil);
+  // subtle lower lid for happy squint
+  const lid=add(eye,ball(.195),SKIN,0,-.15,.03,1.02,.6,.55);
+  lid.visible=true;eyelids.push(lid);
+  const brow=add(head,new THREE.BoxGeometry(.4,.072,.08),HAIR,x,.42,1.05,1,1,1,{roughness:.8});
+  brows.push(brow);
+  return eye;
+});
+
+// nose
+add(head,ball(.135),0xc98a5e,0,-.15,1.1,1,.92,.9);
+
+// talking mouth + subtle upper teeth strip
+const mouth=add(head,ball(.235),0x6b2b2b,0,-.51,.97,1.15,.16,.44,{roughness:.5});
+const teeth=add(head,new THREE.BoxGeometry(.28,.065,.06),0xf8f9fb,0,-.445,1.06,1,1,1,{roughness:.3});
+teeth.visible=false;
+
+// expressive smile arc
+const smile=new THREE.Group();smile.position.set(0,-.29,1.09);head.add(smile);
+const arc=add(smile,new THREE.TorusGeometry(.34,.036,10,36,Math.PI*.7),0x7c3128,0,0,0);
+arc.rotation.z=Math.PI*1.15;
+
+// cap: dome, rim band, curved brim, top button
+const CAP=0xe5672f,EDGE=0xb84a1b;
+const cap=new THREE.Group();cap.position.set(0,.66,-.03);cap.rotation.x=-.1;head.add(cap);
+add(cap,new THREE.SphereGeometry(1,64,24,0,Math.PI*2,0,Math.PI/2),CAP,0,0,0,1.01,.76,1.01,{roughness:.65});
+add(cap,new THREE.TorusGeometry(1.01,.055,16,80),EDGE,0,0,0).rotation.x=Math.PI/2;
+const sh=new THREE.Shape();sh.absellipse(0,0,.8,.62,Math.PI,Math.PI*2,false);
+const brim=new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:3,curveSegments:48});
+add(cap,brim,CAP,0,.02,.84).rotation.x=-Math.PI/2;
+add(cap,ball(.09),EDGE,0,.76,0,1,.6,1);
+
+// arms and hands
+function limb(parent,a,b,r,color){
+  const d=b.clone().sub(a);
+  const m=add(parent,new THREE.CylinderGeometry(r,r,d.length(),24),color,0,0,0);
+  m.position.copy(a).add(b).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+  add(parent,ball(r),color,a.x,a.y,a.z);add(parent,ball(r),color,b.x,b.y,b.z);
+}
+const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+// left arm: waving
+limb(body,V(-1.25,-1.6),V(-2.05,-1.7,.2),.26,SHIRT);
+const wave=new THREE.Group();wave.position.set(-2.05,-1.7,.2);body.add(wave);
+limb(wave,V(0,0),V(-.15,1,0),.21,SHIRT);
+add(wave,ball(.27),SKIN,-.18,1.32,0,1,1.15,.55);
+[-.19,-.065,.065,.19].forEach(x=>limb(wave,V(-.18+x,1.45),V(-.18+x*1.35,1.8),.058,SKIN));
+limb(wave,V(0,1.25),V(.2,1.48),.07,SKIN);
+// right arm: thumbs up
+limb(body,V(1.25,-1.6),V(1.95,-2.05,.3),.26,SHIRT);
+const thumb=new THREE.Group(),inner=new THREE.Group();thumb.position.set(1.95,-2.05,.3);inner.position.set(-1.95,2.05,-.3);thumb.add(inner);body.add(thumb);
+limb(inner,V(1.95,-2.05,.3),V(1.75,-1.35,1),.21,SHIRT);
+add(inner,ball(.28),SKIN,1.72,-1.15,1.08,1,.95,.8);
+limb(inner,V(1.66,-1.02,1.1),V(1.62,-.62,1.12),.09,SKIN);
+[-1.03,-1.16,-1.29].forEach(y=>limb(inner,V(1.55,y,1.3),V(1.9,y,1.3),.06,SKIN));
+
+// name badge
+const c=document.createElement("canvas");c.width=256;c.height=96;
+const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,256,96);
+g.fillStyle="#1f3a5f";g.font="bold 58px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("BHIDU",128,52);
+const badge=new THREE.Mesh(new THREE.PlaneGeometry(.9,.34),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));
+badge.position.set(0,-1.75,1.12);body.add(badge);
+
+// ears and headset
+[-1,1].forEach(s=>{
+  add(head,ball(.22),SKIN,s*1.14,0,0,.6,1,.8);
+  add(head,new THREE.CylinderGeometry(.27,.27,.18,32),DARK,s*1.28,0,0).rotation.z=Math.PI/2;
+});
+add(head,new THREE.TorusGeometry(1.3,.06,12,60,Math.PI),DARK,0,0,0);
+add(head,new THREE.CylinderGeometry(.03,.03,.9,12),DARK,-1.02,-.42,.55).rotation.set(1.1,0,-.75);
+add(head,ball(.09),DARK,-.68,-.64,.82);
+
+// subtle floating reaction accents (thought dots + celebration sparkles)
+const thinkGroup=new THREE.Group();thinkGroup.position.set(1.38,1.08,.4);head.add(thinkGroup);
+const thinkMat=new THREE.MeshBasicMaterial({color:0xa9c1e2,transparent:true,opacity:0,depthWrite:false});
+const thinkDots=[0,1,2].map(i=>{
+  const d=new THREE.Mesh(ball(.075+i*.022),thinkMat);
+  d.position.set(i*.24,i*.2,0);thinkGroup.add(d);return d;
+});
+
+const sparkGroup=new THREE.Group();head.add(sparkGroup);
+const sparkMat=new THREE.MeshBasicMaterial({color:0xf8d47c,transparent:true,opacity:0,depthWrite:false});
+const sparkles=[[-1.55,1.15,.5],[1.55,1.25,.5],[1.25,.45,.95]].map(([x,y,z],i)=>{
+  const s=new THREE.Mesh(new THREE.OctahedronGeometry(.11,0),sparkMat);
+  s.position.set(x,y,z);sparkGroup.add(s);return s;
+});
+
+// rich mood definitions
+const MOODS={
+  idle:  {left:0,right:0,browL:0,   browR:0,   rotL:0,   rotR:0,   tilt:0,   pitch:0,   grinX:1.0, grinY:1.0, smileY:-.29, gx:0,   gy:0,   eyeH:1.0, squint:.0,  cheek:.12, nod:0,   lean:0,    think:0, spark:0},
+  hello: {left:1,right:0,browL:.07, browR:.07, rotL:.09, rotR:-.09,tilt:-.04,pitch:-.04,grinX:1.2, grinY:1.08,smileY:-.27, gx:0,   gy:.01, eyeH:1.06,squint:.25, cheek:.36, nod:.35, lean:.05,  think:0, spark:0},
+  listen:{left:0,right:0,browL:.04, browR:.04, rotL:.05, rotR:-.05,tilt:.05, pitch:.03, grinX:1.05,grinY:.95, smileY:-.30, gx:0,   gy:0,   eyeH:1.04,squint:.08, cheek:.18, nod:.28, lean:.08,  think:0, spark:0},
+  great: {left:0,right:1,browL:.11, browR:.11, rotL:.12, rotR:-.12,tilt:0,   pitch:-.05,grinX:1.34,grinY:1.2, smileY:-.25, gx:0,   gy:.015,eyeH:1.1, squint:.55, cheek:.48, nod:1.0, lean:.09,  think:0, spark:1},
+  okay:  {left:0,right:0,browL:.035,browR:.035,rotL:.04, rotR:-.04,tilt:.06, pitch:0,   grinX:1.12,grinY:1.0, smileY:-.28, gx:0,   gy:0,   eyeH:1.0, squint:.2,  cheek:.26, nod:.65, lean:.03,  think:0, spark:0},
+  think: {left:0,right:0,browL:-.02,browR:.13, rotL:-.18,rotR:.22, tilt:.16, pitch:-.07,grinX:.68, grinY:.35, smileY:-.36, gx:.045,gy:.042,eyeH:.94, squint:.12, cheek:.06, nod:0,   lean:-.04, think:1, spark:0}
+};
+let talking=false,mood="idle",timer,moodStart=0;
+let nextBlink=2.2,blinkUntil=0,doubleBlink=false;
+const now={...MOODS.idle};
+window.bhiduTalk=on=>{talking=!!on};
+window.bhiduReact=name=>{
+  clearTimeout(timer);
+  mood=MOODS[name]?name:"idle";
+  moodStart=performance.now()/1000;
+  // "listen" persists until the next mood/talk event; reaction moods return smoothly to idle
+  if(mood!=="idle"&&mood!=="listen"){
+    timer=setTimeout(()=>{mood="idle"},3200);
+  }
+};
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function frame(ms){
+  const t=ms/1000,goal=MOODS[mood],k=calm?1:.11;
+  for(const key in now)now[key]+=(goal[key]-now[key])*k;
+
+  // natural blinking (occasional double blink)
+  if(!calm&&t>=nextBlink){
+    blinkUntil=t+.13;
+    doubleBlink=Math.random()<.22;
+    nextBlink=doubleBlink?t+.26:t+2.6+Math.random()*2.8;
+  }
+  const blinkFactor=(!calm&&t<blinkUntil)?.1:1;
+
+  // eyes & expressive gaze
+  const microX=calm?0:Math.sin(t*.9)*.01+Math.sin(t*2.1)*.004;
+  const microY=calm?0:Math.cos(t*.7)*.008;
+  eyes.forEach(e=>{e.scale.y=now.eyeH*blinkFactor});
+  pupils.forEach(p=>{p.position.set(now.gx+microX,now.gy+microY,.105)});
+  eyelids.forEach(l=>{l.position.y=-.22+now.squint*.115});
+
+  // independent expressive eyebrows (height + angle)
+  brows[0].position.y=.42+now.browL;
+  brows[1].position.y=.42+now.browR;
+  brows[0].rotation.z=now.rotL;
+  brows[1].rotation.z=now.rotR;
+
+  // warm cheeks
+  cheekMat.opacity=now.cheek;
+
+  // smile & layered syllable talking lip-sync
+  smile.scale.set(now.grinX,now.grinY,1);
+  smile.position.y=now.smileY;
+  const talkEnv=talking&&!calm?(.28+Math.abs(Math.sin(t*10.5))*.38+Math.abs(Math.sin(t*17.2+1.1))*.28):0;
+  mouth.scale.y=talking?(calm?.45:talkEnv):(mood==="great"?.28:.14);
+  mouth.scale.x=talking?1.08+Math.sin(t*7)*.1:(mood==="great"?1.32:(mood==="think"?.82:1.1));
+  teeth.visible=(talking&&mouth.scale.y>.34)||mood==="great";
+
+  // body breathing + attentive forward lean
+  const breath=calm?0:Math.sin(t*1.5)*.022;
+  body.position.y=breath;
+  body.rotation.x=now.lean;
+
+  // head nodding, speaking micro-nods, natural sway
+  const reactAge=t-moodStart;
+  const nodWave=calm?0:now.nod*(mood==="great"&&reactAge<1.4?Math.sin(t*8.5)*.16:Math.sin(t*(mood==="listen"?2.4:4.2))*.09);
+  const talkNod=talking&&!calm?Math.sin(t*4.8)*.045:0;
+  const sway=calm?0:Math.sin(t*.68)*.085;
+  head.rotation.set(now.pitch+nodWave+talkNod,sway,now.tilt);
+  head.position.y=.25+(calm?0:Math.sin(t*1.5+.4)*.02);
+
+  // left wave with friendly shoulder lift + right thumbs-up bounce
+  const waveSwing=calm?0:now.left*Math.sin(t*7.8)*.32;
+  wave.rotation.z=(1-now.left)*2.5+waveSwing;
+  const thumbPop=(!calm&&mood==="great"&&reactAge<.55)?Math.sin(reactAge*Math.PI/.55)*.18:0;
+  thumb.rotation.z=(now.right-1)*2.3+thumbPop;
+
+  // subtle cap wobble only when nodding energetically
+  cap.rotation.x=-.1+(calm?0:nodWave*.14);
+
+  // floating thought dots & celebration sparkles
+  thinkMat.opacity=now.think*.85;
+  thinkDots.forEach((d,i)=>{
+    d.position.y=i*.2+(calm?0:Math.sin(t*3.2+i*1.1)*.05);
+    d.scale.setScalar(.85+now.think*.25);
+  });
+  sparkMat.opacity=now.spark*.92;
+  sparkles.forEach((s,i)=>{
+    s.rotation.y=calm?0:t*2.4+i;
+    s.rotation.z=calm?0:t*1.8;
+    const pulse=calm?1:(.75+Math.sin(t*6+i*2.1)*.3);
+    s.scale.setScalar(now.spark*pulse);
+  });
+
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.getElementById("talk").onclick=()=>{bhiduTalk(true);setTimeout(()=>bhiduTalk(false),3000)};
+document.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>bhiduReact(b.dataset.mood));
+notifyParent("ready");
+}catch(err){
+  notifyParent("error");
+}
+</script></body></html>

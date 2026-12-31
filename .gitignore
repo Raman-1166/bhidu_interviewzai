@@ -1,0 +1,40 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.env
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+secrets.*
+*secret*.properties
+application-local.properties
+application-secret*.properties
+
+# Build outputs
+target/
+backend/target/
+*.jar
+*.war
+*.class
+
+# Logs
+*.log
+logs/
+
+# IDEs and editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+# Maven build output
+target/
+*.jar
+*.war
+*.class
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.jks
+application-local.properties
+application-secret*.properties
+
+# Logs
+*.log
+logs/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

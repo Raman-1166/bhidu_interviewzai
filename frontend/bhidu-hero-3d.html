@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bhidu 3D hero</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+body{margin:0;background:#101215;color:#e9ebee;font-family:"IBM Plex Sans",system-ui,sans-serif}
+#hero3d{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+#hero3d canvas{position:absolute;inset:0;pointer-events:none}
+.text{position:relative;padding:24px 8%;max-width:460px}h1{font-size:clamp(2.2rem,5vw,3.5rem);line-height:1.15;margin:0 0 16px}
+button{padding:12px 20px;border:0;border-radius:6px;background:#a9c1e2;color:#101215;font:inherit}
+@media(max-width:800px){#hero3d canvas{opacity:.22}}
+</style></head><body>
+<section id="hero3d"><div class="text"><h1>Practise your interview before the real one</h1>
+<p>Bhidu asks questions from your resume, you answer aloud, and you get a scored report.</p><button>Start mock interview</button></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const box=document.getElementById("hero3d");
+if(!window.THREE)return;
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100),world=new THREE.Group();
+camera.position.z=16;scene.add(world);
+scene.add(new THREE.HemisphereLight(0xffffff,0x223044,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(-3,5,6);scene.add(sun);
+const BLUE=0xa9c1e2,NAVY=0x1f3a5f,DARK=0x2a3038,ORANGE=0xe5672f;
+function mesh(p,geo,color,x=0,y=0,z=0){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.45,metalness:.2}));m.position.set(x,y,z);p.add(m);return m}
+const floats=[];
+function group(x,y,z,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;world.add(g);floats.push({g,y});return g}
+function card(p,w,h,draw){
+  const c=document.createElement("canvas");c.width=w*128;c.height=h*128;draw(c.getContext("2d"),c.width,c.height);
+  mesh(p,new THREE.BoxGeometry(w,h,.12),DARK);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));f.position.z=.07;p.add(f);
+}
+const text=(g,s,x,y,size,color)=>{g.fillStyle=color;g.font="bold "+size+"px system-ui,sans-serif";g.fillText(s,x,y)};
+const fill=(g,color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+
+// microphone
+const mic=group(0,-.6,1);
+mesh(mic,new THREE.CylinderGeometry(.85,.85,1.5,48),DARK,0,.6,0);
+mesh(mic,new THREE.SphereGeometry(.85,48,32),BLUE,0,1.35,0);
+mesh(mic,new THREE.SphereGeometry(.85,48,32),DARK,0,-.15,0);
+[.25,.6,.95].forEach(y=>mesh(mic,new THREE.TorusGeometry(.87,.035,12,64),BLUE,0,y,0).rotation.x=Math.PI/2);
+mesh(mic,new THREE.TorusGeometry(1.15,.1,16,64,Math.PI),NAVY,0,.35,0).rotation.z=Math.PI;
+mesh(mic,new THREE.CylinderGeometry(.13,.13,1.4,24),NAVY,0,-1.45,0);
+mesh(mic,new THREE.CylinderGeometry(1,1.15,.25,48),NAVY,0,-2.2,0);
+// voice waves
+const bars=[];for(let i=-14;i<=14;i++){if(Math.abs(i)<5)continue;bars.push(mesh(world,new THREE.BoxGeometry(.12,1,.12),BLUE,i*.26,-.2,-.5))}
+// resume
+card(group(-3.1,2,-1,.35),2.4,3.1,(g,w,h)=>{fill(g,"#f6f7f8",0,0,w,h);text(g,"RESUME",26,56,40,"#1f3a5f");
+  ["Skills","Projects","Experience"].forEach((s,i)=>{const y=110+i*92;text(g,s,26,y,26,"#1b1e23");[18,42].forEach((d,j)=>fill(g,"#c5ccd6",26,y+d,w-60-j*60,10))})});
+// question
+card(group(3.1,2.4,-.6,-.35),3.2,1.5,(g,w,h)=>{fill(g,"#a9c1e2",0,0,w,h);text(g,"Bhidu asks",30,56,28,"#1f3a5f");text(g,"Tell me about",30,112,42,"#101215");text(g,"your project?",30,162,42,"#101215")});
+// report
+card(group(3.3,-1.6,0,-.4),2.7,2.2,(g,w,h)=>{fill(g,"#1f3a5f",0,0,w,h);text(g,"Your report",24,46,30,"#fff");
+  [["Technical",.8],["Communication",.65],["Relevance",.9]].forEach((r,i)=>{const y=90+i*62;text(g,r[0],24,y,22,"#c9d6ea");fill(g,"#34517a",24,y+12,w-48,14);fill(g,"#a9c1e2",24,y+12,(w-48)*r[1],14)})});
+// AI orb
+const ai=group(-3,-1.8,0);
+const core=mesh(ai,new THREE.IcosahedronGeometry(.75,1),ORANGE);core.material.flatShading=true;
+const net=new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.2,1)),new THREE.LineBasicMaterial({color:BLUE,transparent:true,opacity:.6}));ai.add(net);
+
+let w=0,h=0,mx=0,my=0;
+function resize(){w=box.clientWidth;h=box.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const halfH=Math.tan(35*Math.PI/360)*16,halfW=halfH*camera.aspect,wide=w>800;
+  const s=Math.min(1,(wide?halfW*.56:halfW*.95)/4.6);world.scale.setScalar(s);world.position.x=wide?halfW*.42:0}
+new ResizeObserver(resize).observe(box);resize();
+addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function frame(ms){
+  requestAnimationFrame(frame);if(!box.offsetParent)return;
+  const t=calm?0:ms/1000;
+  floats.forEach((f,i)=>f.g.position.y=f.y+Math.sin(t*1.1+i*1.7)*.14);
+  bars.forEach((b,i)=>b.scale.y=.25+Math.abs(Math.sin(t*2.4+i*.6))*.9);
+  core.rotation.y=t*.6;net.rotation.set(t*.2,-t*.3,0);
+  if(!calm){world.rotation.y+=(mx*.3-world.rotation.y)*.05;world.rotation.x+=(my*.15-world.rotation.x)*.05}
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+})();
+</script></body></html>
