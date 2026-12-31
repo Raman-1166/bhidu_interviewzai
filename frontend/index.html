@@ -41,8 +41,12 @@ main>section:not([hidden]){animation:stepIn .38s cubic-bezier(.22,1,.36,1) both}
 .hero-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;margin-bottom:12px}.demo .wave{justify-content:center;height:36px;margin-bottom:8px}.demo p{color:#e9ebee;margin:0;font-size:.95rem}.demo small{color:#9aa2ad}
 .bot-tile{background:#1b1e23}
 .bot-tile.talk{border-color:var(--acc);animation:speakRing 1.8s ease-in-out infinite}
-.bot-tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.bot-tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.bot-tile.avatar-on iframe{opacity:1;pointer-events:auto}
 .bot-tile.avatar-on .wave{display:none}
+.quiz-top{align-items:center;margin-bottom:10px}
+.quiz-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.exit-btn{margin:0;padding:5px 12px;font-size:13px}
 .q-swap{animation:qSwap .3s cubic-bezier(.22,1,.36,1) both}
 .one-line{margin:18px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;color:var(--ink);font-size:1.05rem;font-weight:500;min-height:54px;display:flex;align-items:center;justify-content:center}
 .report-in{animation:stepIn .36s cubic-bezier(.22,1,.36,1) both}
@@ -130,9 +134,9 @@ header b{cursor:pointer}
 <button id="start" disabled>Start interview</button>
 </section>
 <section id="quiz" hidden>
-<div class="row"><b id="count"></b><span id="domainTag" class="hint" hidden></span><b id="time"></b></div>
+<div class="row quiz-top"><div class="quiz-meta"><b id="count"></b><span id="domainTag" class="hint" hidden></span></div><div class="quiz-meta"><b id="time"></b><button type="button" class="alt exit-btn" id="exitQuiz">Exit interview</button></div></div>
 <div class="grid">
-<div class="tile bot-tile" id="bot"><iframe id="avatarFrame" src="/bhidu-avatar.html?embed=1" title="Bhidu 3D avatar" hidden></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
+<div class="tile bot-tile" id="bot"><iframe id="avatarFrame" data-src="/bhidu-avatar.html?embed=1" title="Bhidu 3D avatar"></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
 <div class="tile" id="you"><span>You</span></div></div>
 <p id="warn" role="alert"></p>
 <p id="q" class="one-line" role="status" aria-live="polite"></p>
@@ -149,18 +153,51 @@ if(window.pdfjsLib){
 }
 const $=id=>document.getElementById(id);
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false;
+let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false;
 const avatarFrame=$("avatarFrame");
 function showAvatarFallback(){
  avatarReady=false;avatarFailed=true;
- if(avatarFrame)avatarFrame.hidden=true;
  $("bot")?.classList.remove("avatar-on");
 }
+function activateAvatar(){
+ if(!avatarFrame||avatarFailed)return false;
+ try{
+  if(typeof avatarFrame.contentWindow?.bhiduReact!=="function"||typeof avatarFrame.contentWindow?.bhiduTalk!=="function")return false;
+  avatarReady=true;
+  $("bot")?.classList.add("avatar-on");
+  requestAnimationFrame(()=>{try{avatarFrame.contentWindow?.dispatchEvent(new Event("resize"))}catch(e){}});
+  if(pendingMood){const m=pendingMood;avatarFrame.contentWindow.bhiduReact(m)}
+  avatarFrame.contentWindow.bhiduTalk(pendingTalk);
+  return true;
+ }catch(e){
+  return false;
+ }
+}
+function pingAvatar(){
+ if(!avatarFrame||avatarFailed)return;
+ try{avatarFrame.contentWindow?.postMessage({bhiduAvatar:"ping"},location.origin)}catch(e){}
+}
+function ensureAvatarLoaded(){
+ if(!avatarFrame||avatarFailed)return;
+ if(avatarReady){
+  $("bot")?.classList.add("avatar-on");
+  requestAnimationFrame(()=>{try{avatarFrame.contentWindow?.dispatchEvent(new Event("resize"))}catch(e){}});
+  return;
+ }
+ if(!avatarRequested&&avatarFrame.dataset.src){
+  avatarRequested=true;
+  avatarFrame.src=avatarFrame.dataset.src;
+ }else{
+  pingAvatar();
+ }
+}
 function bhiduTalk(on){
+ pendingTalk=!!on;
  if(!avatarReady||!avatarFrame)return;
- try{avatarFrame.contentWindow?.bhiduTalk?.(!!on)}catch(e){}
+ try{avatarFrame.contentWindow?.bhiduTalk?.(pendingTalk)}catch(e){}
 }
 function bhiduReact(mood){
+ pendingMood=mood;
  if(!avatarReady||!avatarFrame)return;
  try{avatarFrame.contentWindow?.bhiduReact?.(mood)}catch(e){}
 }
@@ -168,27 +205,21 @@ window.bhiduTalk=bhiduTalk;
 window.bhiduReact=bhiduReact;
 window.addEventListener("message",e=>{
  if(e.origin!==location.origin||!e.data||!e.data.bhiduAvatar)return;
- if(e.data.bhiduAvatar==="ready"&&!avatarFailed){
-  try{
-   if(typeof avatarFrame?.contentWindow?.bhiduReact==="function"&&typeof avatarFrame?.contentWindow?.bhiduTalk==="function"){
-    avatarReady=true;
-    avatarFrame.hidden=false;
-    $("bot")?.classList.add("avatar-on");
-    return;
-   }
-  }catch(err){}
-  showAvatarFallback();
+ if(e.data.bhiduAvatar==="ready"&&!avatarFailed&&!avatarReady){
+  activateAvatar();
  }else if(e.data.bhiduAvatar==="error"){
   showAvatarFallback();
  }
 });
 if(avatarFrame){
+ avatarFrame.onload=()=>{if(avatarRequested&&!avatarReady&&!avatarFailed)pingAvatar()};
  avatarFrame.onerror=showAvatarFallback;
- setTimeout(()=>{if(!avatarReady)showAvatarFallback()},6000);
 }
 function show(id){
  $("land").hidden=true;$("steps").hidden=false;
- ["pick","setup","quiz","result"].forEach((s,i)=>{$(s).hidden=s!==id;$("steps").children[i].className=s===id?"on":""});scrollTo(0,0);
+ ["pick","setup","quiz","result"].forEach((s,i)=>{$(s).hidden=s!==id;$("steps").children[i].className=s===id?"on":""});
+ if(id==="quiz")ensureAvatarLoaded();
+ scrollTo(0,0);
 }
 function showHome(){
  $("land").hidden=false;$("steps").hidden=true;
@@ -515,7 +546,9 @@ async function finish(closingLine=""){
 }
 function resetToHome(){
  run++;interviewId=null;currentQuestion="";resumeDraft="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;retryCount=0;n=0;busy=false;
+ pendingMood=null;pendingTalk=false;
  release(false);
+ if(avatarReady){try{avatarFrame.contentWindow?.bhiduReact?.("idle")}catch(e){}}
  $("closingBox").hidden=true;$("closingText").textContent="";
  $("domainTag").hidden=true;$("domainTag").textContent="";
  $("home").append($("cam"));$("cam").hidden=true;$("off").hidden=false;
@@ -524,6 +557,15 @@ function resetToHome(){
  $("msg").textContent="The page may reload after you grant access. If it does, select the button again.";
  showHome();
 }
+$("exitQuiz").onclick=()=>{
+ if(hasSubmittedAnswer){
+  if(!confirm("Exit this interview and view your report?"))return;
+  finish("Thank you for practising with me today! That wraps up our mock interview. Let me put together your detailed report now.");
+ }else{
+  if(!confirm("Exit this interview and return to the home screen?"))return;
+  resetToHome();
+ }
+};
 $("retry").onclick=()=>finish("");
 $("again").onclick=resetToHome;
 $("backHome").onclick=resetToHome;

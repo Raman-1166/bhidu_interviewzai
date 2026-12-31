@@ -23,6 +23,11 @@ body.embed button{display:none}
 const embedded=new URLSearchParams(location.search).get("embed")==="1"||window.self!==window.top;
 if(embedded){document.documentElement.classList.add("embed");document.body.classList.add("embed")}
 function notifyParent(status){try{if(window.parent&&window.parent!==window)window.parent.postMessage({bhiduAvatar:status},location.origin)}catch(e){}}
+let avatarInitOk=false;
+window.addEventListener("message",e=>{
+  if(e.origin!==location.origin||!e.data||e.data.bhiduAvatar!=="ping")return;
+  notifyParent(avatarInitOk?"ready":"error");
+});
 try{
 if(typeof THREE==="undefined")throw new Error("Three.js failed to load");
 const box=document.getElementById("bhidu");
@@ -269,8 +274,10 @@ function frame(ms){
 requestAnimationFrame(frame);
 document.getElementById("talk").onclick=()=>{bhiduTalk(true);setTimeout(()=>bhiduTalk(false),3000)};
 document.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>bhiduReact(b.dataset.mood));
+avatarInitOk=true;
 notifyParent("ready");
 }catch(err){
+  avatarInitOk=false;
   notifyParent("error");
 }
 </script></body></html>
