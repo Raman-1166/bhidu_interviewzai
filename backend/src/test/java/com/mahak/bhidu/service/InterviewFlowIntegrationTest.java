@@ -122,15 +122,14 @@ class InterviewFlowIntegrationTest {
             }
         });
         stubGemini.start();
-        registry.add("gemini.base-url", () -> "http://127.0.0.1:" + stubGemini.getAddress().getPort() + "/v1beta");
+        registry.add("openrouter.base-url", () -> "http://127.0.0.1:" + stubGemini.getAddress().getPort() + "/api/v1");
     }
 
     private static String wrapCandidate(String text) {
         try {
             return MAPPER.writeValueAsString(
-                    java.util.Map.of("candidates", List.of(
-                            java.util.Map.of("content", java.util.Map.of(
-                                    "parts", List.of(java.util.Map.of("text", text)))))));
+                    java.util.Map.of("choices", List.of(
+                            java.util.Map.of("message", java.util.Map.of("role", "assistant", "content", text)))));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -442,7 +441,7 @@ class InterviewFlowIntegrationTest {
         String q2Text = a1.path("question").asText();
         assertFalse(q2Topic.isBlank());
 
-        // Turn 2 -> next is Q3 (PROJECT slot): simulate Gemini failure -> must fall back to JSON bank without stopping!
+        // Turn 2 -> next is Q3 (PROJECT slot): simulate OpenRouter failure -> answer saved unscored & falls back to JSON bank!
         STUB_STATUS.set(503);
         ResponseEntity<String> a2Res = postJson("/api/interviews/" + id1 + "/answers", new AnswerRequest("My Core Java answer"), "203.0.113.50");
         STUB_STATUS.set(200);
@@ -450,10 +449,12 @@ class InterviewFlowIntegrationTest {
         JsonNode a2 = MAPPER.readTree(a2Res.getBody());
         assertFalse(a2.path("done").asBoolean());
         assertFalse(a2.path("question").asText().isBlank());
+        assertFalse(a2.path("notice").asText().isBlank());
         assertFalse(q2Topic.equals(a2.path("currentTopic").asText()));
 
-        // Turn 3 was answered during the fallback; verify score stayed null (never 0)
+        // Turn 2 was saved unscored (never lost, never 0)
         Turn turn2 = turnRepository.findByInterviewIdOrderBySeqAsc(id1).get(1);
+        assertEquals("My Core Java answer", turn2.getAnswer());
         assertNull(turn2.getScore());
 
         // Finish report now and verify uncoveredTopics + unscored turn exclusion
@@ -468,7 +469,14 @@ class InterviewFlowIntegrationTest {
             assertFalse(q2Topic.equals(weak.asText()));
         }
 
-        // Session 2 with same clientId must NOT repeat Session 1's Q2 bank question
+        // Verify OpenRouter low-request optimization: Q1 for full/technical/hr/behavioural on a banked domain needs 0 AI calls!
+        int callsBefore = GEMINI_CALLS.get();
+        ResponseEntity<String> s3 = postJson(
+                "/api/interviews",
+                new StartRequest(SAMPLE_RESUME, "Fresher", "Java Backend", "", "user-low-1", "full"),
+                "203.0.113.52");
+        assertEquals(HttpStatus.CREATED, s3.getStatusCode());
+        assertEquals(callsBefore, GEMINI_CALLS.get());
         ResponseEntity<String> s2 = postJson(
                 "/api/interviews",
                 new StartRequest(SAMPLE_RESUME, "2 years", "Java Backend", "", "user-abc-1"),

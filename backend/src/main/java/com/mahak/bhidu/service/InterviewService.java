@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.mahak.bhidu.dto.AnswerRequest;
 import com.mahak.bhidu.dto.QuestionResponse;
 import com.mahak.bhidu.dto.StartRequest;
-import com.mahak.bhidu.exception.GeminiException;
+import com.mahak.bhidu.exception.AiException;
 import com.mahak.bhidu.exception.InterviewException;
 import com.mahak.bhidu.model.Interview;
 import com.mahak.bhidu.model.Turn;
@@ -43,7 +43,7 @@ public class InterviewService {
 
     private final InterviewRepository interviewRepository;
     private final TurnRepository turnRepository;
-    private final GeminiClient geminiClient;
+    private final OpenRouterClient openRouterClient;
     private final PromptBuilder promptBuilder;
     private final DomainCatalogService domainCatalogService;
     private final TransactionTemplate transactionTemplate;
@@ -59,7 +59,7 @@ public class InterviewService {
     public InterviewService(
             InterviewRepository interviewRepository,
             TurnRepository turnRepository,
-            GeminiClient geminiClient,
+            OpenRouterClient openRouterClient,
             PromptBuilder promptBuilder,
             DomainCatalogService domainCatalogService,
             TransactionTemplate transactionTemplate,
@@ -69,7 +69,7 @@ public class InterviewService {
             @Value("${bhidu.rate-limit.edge-interviews-per-hour:60}") int maxEdgeInterviewsPerHour) {
         this.interviewRepository = interviewRepository;
         this.turnRepository = turnRepository;
-        this.geminiClient = geminiClient;
+        this.openRouterClient = openRouterClient;
         this.promptBuilder = promptBuilder;
         this.domainCatalogService = domainCatalogService;
         this.transactionTemplate = transactionTemplate;
@@ -102,35 +102,92 @@ public class InterviewService {
         String interviewRound = normalizeInterviewRound(request.interviewRound());
         String firstRound = initialRoundLabel(interviewRound);
         String firstTopic = "Introduction".equals(firstRound) ? "Introduction" : firstRound;
+        String firstQuestionId = null;
+        String firstDifficulty = null;
 
-        // Call Gemini outside the DB transaction so no JDBC connection sits idle waiting on HTTP.
-        JsonNode startJson = geminiClient.generateJson(
-                promptBuilder.buildStartSystemPrompt(experience, resumeText, selectedDomain, focusTopic, interviewRound),
-                promptBuilder.buildStartMessages(),
-                PromptBuilder.START_RESPONSE_SCHEMA);
+        String domain = selectedDomain;
+        String firstQuestion = "";
 
-        String domain = !selectedDomain.isEmpty()
-                ? selectedDomain
-                : truncate(startJson.path("domain").asText("").trim(), 80);
-        if (domain.isEmpty()) {
-            domain = "General Software";
+        // Keep OpenRouter requests low: build Q1 locally when the JSON bank already covers the domain/round.
+        if (interviewRound != null && ("behavioural".equals(interviewRound) || "hr".equals(interviewRound))) {
+            String label = "hr".equals(interviewRound) ? "HR" : "Behavioural";
+            Set<String> histIds = new HashSet<>();
+            Set<String> histTexts = new HashSet<>();
+            if (clientId != null && !domain.isEmpty()) {
+                for (Turn h : turnRepository.findHistoryByClientIdAndDomain(clientId, domain)) {
+                    if (h.getQuestionId() != null) histIds.add(h.getQuestionId());
+                    histTexts.add(normalizeQuestion(h.getQuestion()));
+                }
+            }
+            Optional<BankQuestion> sharedFirst = domainCatalogService.pickSharedRoundQuestion(label, histIds, histTexts, Set.of(), Set.of());
+            if (sharedFirst.isPresent()) {
+                BankQuestion q = sharedFirst.get();
+                firstQuestion = "Hi, I am Bhidu. Let's start the " + label + " round. " + q.text();
+                firstTopic = q.topic();
+                firstQuestionId = q.id();
+                firstDifficulty = q.difficulty();
+            }
+        } else if (bankOpt.isPresent() && ("full".equals(interviewRound))) {
+            domain = bankOpt.get().name();
+            String topicNote = focusTopic.isEmpty() ? "" : " focusing on " + focusTopic;
+            firstQuestion = "Hi, I am Bhidu. Today's interview is on " + domain + topicNote + ". Could you please introduce yourself?";
+        } else if (bankOpt.isPresent() && "technical".equals(interviewRound)) {
+            domain = bankOpt.get().name();
+            Set<String> histIds = new HashSet<>();
+            Set<String> histTexts = new HashSet<>();
+            if (clientId != null) {
+                for (Turn h : turnRepository.findHistoryByClientIdAndDomain(clientId, domain)) {
+                    if (h.getQuestionId() != null) histIds.add(h.getQuestionId());
+                    histTexts.add(normalizeQuestion(h.getQuestion()));
+                }
+            }
+            Optional<BankQuestion> techFirst = domainCatalogService.pickNextQuestion(
+                    bankOpt.get(), focusTopic, DomainCatalogService.difficultyOrderForTechnicalProgression(0), histIds, histTexts, Set.of(), Set.of());
+            if (techFirst.isPresent()) {
+                BankQuestion q = techFirst.get();
+                firstQuestion = "Hi, I am Bhidu. Let's start the Technical round for " + domain + ". " + q.text();
+                firstTopic = q.topic();
+                firstQuestionId = q.id();
+                firstDifficulty = q.difficulty();
+            }
         }
-        String firstQuestion = truncate(startJson.path("question").asText("").trim(), 2000);
+
         if (firstQuestion.isEmpty()) {
-            throw new GeminiException(502, "EMPTY_RESPONSE", "Gemini did not return an opening question. Please try again.");
+            // Call OpenRouter outside the DB transaction so no JDBC connection sits idle waiting on HTTP.
+            JsonNode startJson = openRouterClient.generateJson(
+                    promptBuilder.buildStartSystemPrompt(experience, resumeText, selectedDomain, focusTopic, interviewRound),
+                    promptBuilder.buildStartMessages(),
+                    PromptBuilder.START_RESPONSE_SCHEMA);
+
+            if (domain.isEmpty()) {
+                domain = truncate(startJson.path("domain").asText("").trim(), 80);
+            }
+            if (domain.isEmpty()) {
+                domain = "General Software";
+            }
+            firstQuestion = truncate(startJson.path("question").asText("").trim(), 2000);
+            if (firstQuestion.isEmpty()) {
+                throw new AiException(502, "EMPTY_RESPONSE", "OpenRouter did not return an opening question. Please try again.");
+            }
+        } else if (domain.isEmpty()) {
+            domain = "General Software";
         }
 
         final String finalDomain = domain;
         final String finalFocusTopic = focusTopic.isEmpty() ? null : focusTopic;
         final String finalInterviewRound = interviewRound;
+        final String finalFirstQuestion = firstQuestion;
+        final String finalFirstTopic = firstTopic;
+        final String finalFirstQuestionId = firstQuestionId;
+        final String finalFirstDifficulty = firstDifficulty;
         Interview saved = transactionTemplate.execute(status -> {
             Interview interview = interviewRepository.save(
                     new Interview(resumeText, experience, finalDomain, clientId, finalFocusTopic, finalInterviewRound, Interview.STATUS_IN_PROGRESS));
-            turnRepository.save(new Turn(interview, 1, firstQuestion, firstTopic, null, null, firstRound, false));
+            turnRepository.save(new Turn(interview, 1, finalFirstQuestion, finalFirstTopic, finalFirstQuestionId, finalFirstDifficulty, firstRound, false));
             return interview;
         });
 
-        return QuestionResponse.started(saved.getId(), firstQuestion, finalDomain, finalFocusTopic, firstTopic, firstRound, finalInterviewRound);
+        return QuestionResponse.started(saved.getId(), finalFirstQuestion, finalDomain, finalFocusTopic, finalFirstTopic, firstRound, finalInterviewRound);
     }
 
     public QuestionResponse submitAnswer(Long interviewId, AnswerRequest request) {
@@ -268,9 +325,10 @@ public class InterviewService {
                 snapshot.turns(),
                 answeredCount,
                 minQuestions,
-                maxQuestions)
+                maxQuestions,
+                nextRoundLabel)
                 + PromptBuilder.roundScoringRubric(currentRoundLabel, canFollowUp, nextRoundLabel);
-        List<GeminiClient.Message> messages = promptBuilder.buildTurnMessages(snapshot.turns(), answerText);
+        List<OpenRouterClient.Message> messages = promptBuilder.buildTurnMessages(snapshot.turns(), answerText);
 
         Integer score = null;
         String reaction = "okay";
@@ -282,10 +340,11 @@ public class InterviewService {
         String closingMessage = "";
         boolean modelDone = false;
         boolean evaluationSucceeded = false;
+        String notice = null;
 
-        // Single Gemini call evaluates the latest answer (and generates follow-up / project questions as needed).
+        // Single OpenRouter call evaluates the latest answer (and generates follow-up / project questions as needed).
         try {
-            JsonNode eval = geminiClient.generateJson(systemPrompt, messages, PromptBuilder.TURN_RESPONSE_SCHEMA);
+            JsonNode eval = openRouterClient.generateJson(systemPrompt, messages, PromptBuilder.TURN_RESPONSE_SCHEMA);
             score = clamp(eval.path("score").asInt(0), 0, 10);
             reaction = reactionForScore(score);
             feedback = truncate(eval.path("feedback").asText("").trim(), 2000);
@@ -296,13 +355,10 @@ public class InterviewService {
             closingMessage = truncate(eval.path("closingMessage").asText("").trim(), 1000);
             modelDone = eval.path("done").asBoolean(false);
             evaluationSucceeded = true;
-        } catch (GeminiException ex) {
-            // If Gemini fails on a project-question slot, fill the next slot from the JSON bank instead of stopping the interview.
-            if (projectSlot && plannedBankOpt.isPresent()) {
-                log.warn("Gemini failed during project question slot ({}); falling back to domain JSON bank.", ex.getCode());
-            } else {
-                throw ex;
-            }
+        } catch (AiException ex) {
+            // Never lose saved answers: record the answer unscored and continue with JSON bank / fallback question.
+            log.warn("AI unavailable during answer evaluation/generation ({}); saving answer unscored and continuing.", ex.getCode());
+            notice = "Your answer was saved. AI scoring is temporarily unavailable (" + ex.getMessage() + ") — continuing with the next question; you can generate your report later.";
         }
 
         boolean done = false;
@@ -360,11 +416,19 @@ public class InterviewService {
         } else if (!continuousMode && answeredCount < minQuestions) {
             nextQuestion = modelNextQuestion;
             if (nextQuestion.isEmpty() || isDuplicateQuestion(nextQuestion, snapshot.turns())) {
-                String retryPrompt = systemPrompt + "\nIMPORTANT: Your previous draft repeated an already-asked question or was blank. Return a completely DIFFERENT, new short question for " + snapshot.domain() + ".";
-                JsonNode retryEval = geminiClient.generateJson(retryPrompt, messages, PromptBuilder.TURN_RESPONSE_SCHEMA);
-                String retryQ = truncate(retryEval.path("nextQuestion").asText("").trim(), 2000);
-                if (!retryQ.isEmpty() && !isDuplicateQuestion(retryQ, snapshot.turns())) {
-                    nextQuestion = retryQ;
+                if (evaluationSucceeded) {
+                    String retryPrompt = systemPrompt + "\nIMPORTANT: Your previous draft repeated an already-asked question or was blank. Return a completely DIFFERENT, new short question for " + snapshot.domain() + ".";
+                    try {
+                        JsonNode retryEval = openRouterClient.generateJson(retryPrompt, messages, PromptBuilder.TURN_RESPONSE_SCHEMA);
+                        String retryQ = truncate(retryEval.path("nextQuestion").asText("").trim(), 2000);
+                        if (!retryQ.isEmpty() && !isDuplicateQuestion(retryQ, snapshot.turns())) {
+                            nextQuestion = retryQ;
+                        } else {
+                            nextQuestion = pickNonDuplicateFallback(snapshot.domain(), snapshot.turns());
+                        }
+                    } catch (AiException ex) {
+                        nextQuestion = pickNonDuplicateFallback(snapshot.domain(), snapshot.turns());
+                    }
                 } else {
                     nextQuestion = pickNonDuplicateFallback(snapshot.domain(), snapshot.turns());
                 }
@@ -423,7 +487,7 @@ public class InterviewService {
             String closing = closingMessage.isEmpty() ? FALLBACK_CLOSING_MESSAGE : closingMessage;
             return QuestionResponse.finished(reaction, closing);
         }
-        return QuestionResponse.next(finalNextQuestion, reaction, finalNextTopic, persistedNextRound, persistedFollowUp);
+        return QuestionResponse.next(finalNextQuestion, reaction, finalNextTopic, persistedNextRound, persistedFollowUp, notice);
     }
 
     private void enforceRateLimit(ClientIpResolver.ResolvedClientIp resolvedIp) {

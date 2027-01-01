@@ -26,9 +26,9 @@ public class GlobalExceptionHandler {
         }
     }
 
-    @ExceptionHandler(GeminiException.class)
-    public ResponseEntity<ApiError> handleGemini(GeminiException ex) {
-        log.warn("Gemini error [{}]: {}", ex.getCode(), ex.getMessage());
+    @ExceptionHandler(AiException.class)
+    public ResponseEntity<ApiError> handleAi(AiException ex) {
+        log.warn("AI provider error [{}]: {}", ex.getCode(), ex.getMessage());
         return ResponseEntity.status(ex.getStatus())
                 .body(ApiError.of(ex.getCode(), ex.getMessage()));
     }

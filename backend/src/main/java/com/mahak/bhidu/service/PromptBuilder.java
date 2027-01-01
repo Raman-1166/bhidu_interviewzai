@@ -74,8 +74,8 @@ public class PromptBuilder {
                 """.formatted(experience, topicLine, roundHint, domainInstruction, questionRule, formatResumeContext(resumeText));
     }
 
-    public List<GeminiClient.Message> buildStartMessages() {
-        return List.of(new GeminiClient.Message("user", "Detect the domain and start the interview now."));
+    public List<OpenRouterClient.Message> buildStartMessages() {
+        return List.of(new OpenRouterClient.Message("user", "Detect the domain and start the interview now."));
     }
 
     public String buildTurnSystemPrompt(
@@ -96,6 +96,18 @@ public class PromptBuilder {
             int answeredCount,
             int minQuestions,
             int maxQuestions) {
+        return buildTurnSystemPrompt(experience, domain, resumeText, previousTurns, answeredCount, minQuestions, maxQuestions, "");
+    }
+
+    public String buildTurnSystemPrompt(
+            String experience,
+            String domain,
+            String resumeText,
+            List<Turn> previousTurns,
+            int answeredCount,
+            int minQuestions,
+            int maxQuestions,
+            String nextRoundLabel) {
         int nextQuestionNumber = answeredCount + 1;
         StringBuilder alreadyAsked = new StringBuilder();
         if (previousTurns != null && !previousTurns.isEmpty()) {
@@ -105,7 +117,9 @@ public class PromptBuilder {
             }
         }
         String phaseHint;
-        if (answeredCount == 1) {
+        if ("Project".equalsIgnoreCase(safe(nextRoundLabel))) {
+            phaseHint = "Next question (#" + nextQuestionNumber + ", PROJECT ROUND): ask ONE short question specifically about an actual Project named in <resume_data> (design choices, technical trade-offs, a bug/challenge faced, or the candidate's own contribution). Do NOT ask generic core-Java/theory questions on this turn.";
+        } else if (answeredCount == 1) {
             phaseHint = "Next question (#2): ask the single MOST commonly asked core interview question for " + domain + " based directly on the Skills listed in the resume.";
         } else if (nextQuestionNumber < minQuestions) {
             phaseHint = "Next question (#" + nextQuestionNumber + "): prioritize the MOST frequently asked real-interview questions directly testing the Skills listed on the resume for " + domain + " (or a resume project/experience/certification once core skills are covered). Do NOT ask the final HR/behavioural question yet.";
@@ -200,14 +214,14 @@ public class PromptBuilder {
         return "Senior level (" + years + " years) — ask architecture, system/data design, scalability, optimization, and real production problem solving.";
     }
 
-    public List<GeminiClient.Message> buildTurnMessages(List<Turn> turns, String latestAnswer) {
-        List<GeminiClient.Message> messages = new ArrayList<>();
+    public List<OpenRouterClient.Message> buildTurnMessages(List<Turn> turns, String latestAnswer) {
+        List<OpenRouterClient.Message> messages = new ArrayList<>();
         int lastIndex = turns.size() - 1;
         for (int i = 0; i < turns.size(); i++) {
             Turn turn = turns.get(i);
-            messages.add(new GeminiClient.Message("model", turn.getQuestion()));
+            messages.add(new OpenRouterClient.Message("assistant", turn.getQuestion()));
             String answer = (i == lastIndex) ? latestAnswer : turn.getAnswer();
-            messages.add(new GeminiClient.Message(
+            messages.add(new OpenRouterClient.Message(
                     "user",
                     "<candidate_answer>\n" + safe(answer) + "\n</candidate_answer>"));
         }
@@ -234,7 +248,7 @@ public class PromptBuilder {
                 """.formatted(experience);
     }
 
-    public List<GeminiClient.Message> buildReportMessages(List<Turn> answeredTurns) {
+    public List<OpenRouterClient.Message> buildReportMessages(List<Turn> answeredTurns) {
         StringBuilder sb = new StringBuilder("<interview_transcript>\n");
         for (int i = 0; i < answeredTurns.size(); i++) {
             Turn turn = answeredTurns.get(i);
@@ -253,7 +267,7 @@ public class PromptBuilder {
             sb.append('\n');
         }
         sb.append("</interview_transcript>");
-        return List.of(new GeminiClient.Message("user", sb.toString()));
+        return List.of(new OpenRouterClient.Message("user", sb.toString()));
     }
 
     public Map<String, String> extractSections(String resumeText) {
@@ -324,11 +338,11 @@ public class PromptBuilder {
 
     private static Map<String, Object> createStartSchema() {
         Map<String, Object> properties = new LinkedHashMap<>();
-        properties.put("domain", Map.of("type", "STRING"));
-        properties.put("question", Map.of("type", "STRING"));
+        properties.put("domain", Map.of("type", "string"));
+        properties.put("question", Map.of("type", "string"));
 
         Map<String, Object> schema = new LinkedHashMap<>();
-        schema.put("type", "OBJECT");
+        schema.put("type", "object");
         schema.put("properties", properties);
         schema.put("required", List.of("domain", "question"));
         return schema;
@@ -344,25 +358,25 @@ public class PromptBuilder {
                 ? "FOLLOW-UP RULE: If the latest answer is vague or shallow, set needsFollowUp=true and write ONE short focused followUpQuestion (for Project: probe design choices, problems faced, or own contribution)."
                 : "FOLLOW-UP RULE: Do NOT ask a follow-up on this turn (set needsFollowUp=false and followUpQuestion=\"\").";
         String nextRule = "Project".equalsIgnoreCase(nextRound)
-                ? "NEXT QUESTION REQUIREMENT (Project): Ask ONE short question anchored strictly to an actual Project (or Experience/Skill if no projects exist) listed in <resume_data>. NEVER invent a project or experience that is not in the resume."
+                ? "IMPORTANT OVERRIDE — NEXT QUESTION REQUIREMENT (Project round): Ignore the general core-concept step order above for this turn. Your nextQuestion MUST ask ONE short question specifically about an actual project named in <resume_data> (referencing its name and tech stack, design choice, bug/challenge, or the candidate's own contribution). Only fall back to Experience/Skills if <resume_data> has zero projects. NEVER invent a project or experience that is not in the resume."
                 : "";
         return "\n" + scoring + "\n" + followUpRule + (nextRule.isEmpty() ? "" : "\n" + nextRule);
     }
 
     private static Map<String, Object> createTurnSchema() {
         Map<String, Object> properties = new LinkedHashMap<>();
-        properties.put("score", Map.of("type", "INTEGER"));
-        properties.put("reaction", Map.of("type", "STRING", "enum", List.of("great", "okay", "think")));
-        properties.put("feedback", Map.of("type", "STRING"));
-        properties.put("gap", Map.of("type", "STRING"));
-        properties.put("nextQuestion", Map.of("type", "STRING"));
-        properties.put("needsFollowUp", Map.of("type", "BOOLEAN"));
-        properties.put("followUpQuestion", Map.of("type", "STRING"));
-        properties.put("closingMessage", Map.of("type", "STRING"));
-        properties.put("done", Map.of("type", "BOOLEAN"));
+        properties.put("score", Map.of("type", "integer"));
+        properties.put("reaction", Map.of("type", "string", "enum", List.of("great", "okay", "think")));
+        properties.put("feedback", Map.of("type", "string"));
+        properties.put("gap", Map.of("type", "string"));
+        properties.put("nextQuestion", Map.of("type", "string"));
+        properties.put("needsFollowUp", Map.of("type", "boolean"));
+        properties.put("followUpQuestion", Map.of("type", "string"));
+        properties.put("closingMessage", Map.of("type", "string"));
+        properties.put("done", Map.of("type", "boolean"));
 
         Map<String, Object> schema = new LinkedHashMap<>();
-        schema.put("type", "OBJECT");
+        schema.put("type", "object");
         schema.put("properties", properties);
         schema.put("required", List.of("score", "reaction", "feedback", "gap", "nextQuestion", "needsFollowUp", "followUpQuestion", "closingMessage", "done"));
         return schema;
@@ -370,31 +384,31 @@ public class PromptBuilder {
 
     private static Map<String, Object> createReportSchema() {
         Map<String, Object> questionItemProps = new LinkedHashMap<>();
-        questionItemProps.put("score", Map.of("type", "INTEGER"));
-        questionItemProps.put("feedback", Map.of("type", "STRING"));
-        questionItemProps.put("better", Map.of("type", "STRING"));
+        questionItemProps.put("score", Map.of("type", "integer"));
+        questionItemProps.put("feedback", Map.of("type", "string"));
+        questionItemProps.put("better", Map.of("type", "string"));
 
         Map<String, Object> questionItem = new LinkedHashMap<>();
-        questionItem.put("type", "OBJECT");
+        questionItem.put("type", "object");
         questionItem.put("properties", questionItemProps);
         questionItem.put("required", List.of("score", "feedback", "better"));
 
-        Map<String, Object> stringArray = Map.of("type", "ARRAY", "items", Map.of("type", "STRING"));
+        Map<String, Object> stringArray = Map.of("type", "array", "items", Map.of("type", "string"));
 
         Map<String, Object> properties = new LinkedHashMap<>();
-        properties.put("overall", Map.of("type", "INTEGER"));
-        properties.put("technical", Map.of("type", "INTEGER"));
-        properties.put("communication", Map.of("type", "INTEGER"));
-        properties.put("relevance", Map.of("type", "INTEGER"));
-        properties.put("summary", Map.of("type", "STRING"));
+        properties.put("overall", Map.of("type", "integer"));
+        properties.put("technical", Map.of("type", "integer"));
+        properties.put("communication", Map.of("type", "integer"));
+        properties.put("relevance", Map.of("type", "integer"));
+        properties.put("summary", Map.of("type", "string"));
         properties.put("strengths", stringArray);
         properties.put("gaps", stringArray);
         properties.put("improvements", stringArray);
         properties.put("nextSteps", stringArray);
-        properties.put("questions", Map.of("type", "ARRAY", "items", questionItem));
+        properties.put("questions", Map.of("type", "array", "items", questionItem));
 
         Map<String, Object> schema = new LinkedHashMap<>();
-        schema.put("type", "OBJECT");
+        schema.put("type", "object");
         schema.put("properties", properties);
         schema.put("required", List.of(
                 "overall", "technical", "communication", "relevance",

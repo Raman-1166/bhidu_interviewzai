@@ -31,7 +31,7 @@ public class ReportService {
     private final InterviewRepository interviewRepository;
     private final TurnRepository turnRepository;
     private final ReportRepository reportRepository;
-    private final GeminiClient geminiClient;
+    private final OpenRouterClient openRouterClient;
     private final PromptBuilder promptBuilder;
     private final DomainCatalogService domainCatalogService;
     private final ObjectMapper objectMapper;
@@ -41,7 +41,7 @@ public class ReportService {
             InterviewRepository interviewRepository,
             TurnRepository turnRepository,
             ReportRepository reportRepository,
-            GeminiClient geminiClient,
+            OpenRouterClient openRouterClient,
             PromptBuilder promptBuilder,
             DomainCatalogService domainCatalogService,
             ObjectMapper objectMapper,
@@ -49,7 +49,7 @@ public class ReportService {
         this.interviewRepository = interviewRepository;
         this.turnRepository = turnRepository;
         this.reportRepository = reportRepository;
-        this.geminiClient = geminiClient;
+        this.openRouterClient = openRouterClient;
         this.promptBuilder = promptBuilder;
         this.domainCatalogService = domainCatalogService;
         this.objectMapper = objectMapper;
@@ -57,7 +57,7 @@ public class ReportService {
     }
 
     public ReportResponse finishAndGenerateReport(Long interviewId) {
-        // Return the saved report if already generated (idempotent, saves Gemini quota).
+        // Return the saved report if already generated (idempotent, saves OpenRouter quota).
         Optional<ReportResponse> existing = findSavedReport(interviewId);
         if (existing.isPresent()) {
             return existing.get();
@@ -82,8 +82,8 @@ public class ReportService {
             return new ReportSnapshot(interview.getExperience(), domain, answeredTurns, allDomainTurns);
         });
 
-        // Call Gemini outside the DB transaction so JDBC connections aren't held during HTTP I/O.
-        JsonNode raw = geminiClient.generateJson(
+        // Call OpenRouter outside the DB transaction so JDBC connections aren't held during HTTP I/O.
+        JsonNode raw = openRouterClient.generateJson(
                 promptBuilder.buildReportSystemPrompt(snapshot.experience()),
                 promptBuilder.buildReportMessages(snapshot.answeredTurns()),
                 PromptBuilder.REPORT_RESPONSE_SCHEMA);

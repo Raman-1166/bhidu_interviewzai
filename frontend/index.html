@@ -158,7 +158,7 @@ header b{cursor:pointer}
 <div class="band reveal"><h2>What your report shows</h2>
 <p>Overall, technical, communication and relevance scores out of 100. For every question you get a score out of 10, feedback and a suggested answer, plus your strengths, gaps, improvements and next steps.</p></div>
 <div class="band reveal"><h2>Before you start</h2>
-<p>You need a microphone and a quiet place. Your resume text and answers are sent through the Bhidu backend to Google Gemini to create the questions and report, so remove your phone number and address.</p>
+<p>You need a microphone and a quiet place. Your resume text and answers are sent through the Bhidu backend to OpenRouter and the selected AI model provider, which may store them. Please remove your phone number, address, and other personal details.</p>
 <button class="go">Start mock interview</button></div>
 </section>
 <section id="setup" hidden>
@@ -176,7 +176,7 @@ header b{cursor:pointer}
 </div>
 <label for="resume" class="setup-sublabel">or paste text</label>
 <textarea id="resume" placeholder="Paste your skills, projects and experience"></textarea>
-<p class="setup-note">Remove your phone number and address before uploading or pasting.</p>
+<p class="setup-note">Your resume text and answers are sent to OpenRouter and the selected AI model provider, which may store them. Remove your phone number, address, and personal details.</p>
 <p id="found" role="status"></p>
 </div>
 
@@ -413,7 +413,7 @@ async function fetchStatusOnce(){
   if(res.status===502||res.status===503||res.status===504)return {waking:true};
   if(!res.ok)return {ready:false,error:readError(res,data)};
   if(data.ready)return {ready:true};
-  return {ready:false,error:"GEMINI_API_KEY is not configured on the server yet."};
+  return {ready:false,error:"OPENROUTER_API_KEY is not configured on the server yet."};
  }catch(e){
   return {waking:true};
  }finally{clearTimeout(to)}
@@ -700,6 +700,8 @@ async function submitAnswer(){
   if(!res.ok)throw new Error(readError(res,data));
   retryCount=0;pendingAnswer=null;spokenAnswer="";hasSubmittedAnswer=true;
   if(data.reaction)bhiduReact(data.reaction);
+  if(data.notice)$("warn").textContent=data.notice;
+  else if($("warn").textContent.startsWith("Your answer was saved."))$("warn").textContent="";
   if(data.done)return finish(data.closingMessage||"");
   if(!data.question)throw new Error("Server did not return the next question.");
   n++;nudged=false;currentQuestion=data.question;

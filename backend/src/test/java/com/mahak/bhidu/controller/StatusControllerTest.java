@@ -2,7 +2,7 @@ package com.mahak.bhidu.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mahak.bhidu.dto.StatusResponse;
-import com.mahak.bhidu.service.GeminiClient;
+import com.mahak.bhidu.service.OpenRouterClient;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,7 +13,8 @@ class StatusControllerTest {
 
     @Test
     void reportsNotReadyWhenKeyIsBlank() {
-        GeminiClient client = new GeminiClient(new ObjectMapper(), "", "gemini-3.5-flash-lite", "https://generativelanguage.googleapis.com/v1beta", 5, 0);
+        OpenRouterClient client = new OpenRouterClient(
+                new ObjectMapper(), "", OpenRouterClient.DEFAULT_MODEL, OpenRouterClient.DEFAULT_BASE_URL, 5, 0, "", "Bhidu");
         StatusController controller = new StatusController(client);
 
         StatusResponse response = controller.status();
@@ -22,8 +23,9 @@ class StatusControllerTest {
     }
 
     @Test
-    void reportsReadyWhenKeyIsPresentWithoutCallingGemini() {
-        GeminiClient client = new GeminiClient(new ObjectMapper(), "dummy-test-key", "gemini-3.5-flash-lite", "http://127.0.0.1:1/v1beta", 1, 0);
+    void reportsReadyWhenKeyIsPresentWithoutCallingOpenRouter() {
+        OpenRouterClient client = new OpenRouterClient(
+                new ObjectMapper(), "dummy-test-key", OpenRouterClient.DEFAULT_MODEL, "http://127.0.0.1:1/api/v1", 1, 0, "", "Bhidu");
         StatusController controller = new StatusController(client);
 
         StatusResponse response = controller.status();

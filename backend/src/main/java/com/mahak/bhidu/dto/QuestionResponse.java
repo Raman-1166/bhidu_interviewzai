@@ -14,7 +14,8 @@ public record QuestionResponse(
         String interviewRound,
         Boolean followUp,
         String reaction,
-        String closingMessage) {
+        String closingMessage,
+        String notice) {
 
     public static QuestionResponse started(Long id, String question, String domain) {
         return started(id, question, domain, null, null, null, null);
@@ -32,23 +33,27 @@ public record QuestionResponse(
             String currentTopic,
             String round,
             String interviewRound) {
-        return new QuestionResponse(id, null, question, normalize(domain), normalize(focusTopic), normalize(currentTopic), normalize(round), normalize(interviewRound), null, null, null);
+        return new QuestionResponse(id, null, question, normalize(domain), normalize(focusTopic), normalize(currentTopic), normalize(round), normalize(interviewRound), null, null, null, null);
     }
 
     public static QuestionResponse next(String question, String reaction) {
-        return next(question, reaction, null, null, false);
+        return next(question, reaction, null, null, false, null);
     }
 
     public static QuestionResponse next(String question, String reaction, String currentTopic) {
-        return next(question, reaction, currentTopic, null, false);
+        return next(question, reaction, currentTopic, null, false, null);
     }
 
     public static QuestionResponse next(String question, String reaction, String currentTopic, String round, boolean followUp) {
-        return new QuestionResponse(null, false, question, null, null, normalize(currentTopic), normalize(round), null, followUp ? Boolean.TRUE : null, normalize(reaction), null);
+        return next(question, reaction, currentTopic, round, followUp, null);
+    }
+
+    public static QuestionResponse next(String question, String reaction, String currentTopic, String round, boolean followUp, String notice) {
+        return new QuestionResponse(null, false, question, null, null, normalize(currentTopic), normalize(round), null, followUp ? Boolean.TRUE : null, normalize(reaction), null, normalize(notice));
     }
 
     public static QuestionResponse finished(String reaction, String closingMessage) {
-        return new QuestionResponse(null, true, null, null, null, null, null, null, null, normalize(reaction), normalize(closingMessage));
+        return new QuestionResponse(null, true, null, null, null, null, null, null, null, normalize(reaction), normalize(closingMessage), null);
     }
 
     private static String normalize(String text) {

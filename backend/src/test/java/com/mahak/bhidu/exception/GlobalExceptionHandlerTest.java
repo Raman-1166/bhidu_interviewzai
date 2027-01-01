@@ -16,12 +16,12 @@ class GlobalExceptionHandlerTest {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
-    void mapsGeminiAndInterviewExceptionsToCleanJson() {
-        ResponseEntity<GlobalExceptionHandler.ApiError> gemini = handler.handleGemini(
-                new GeminiException(429, "RATE_LIMITED", "Gemini rate limit reached. Please wait a moment and try again."));
-        assertEquals(HttpStatus.TOO_MANY_REQUESTS, gemini.getStatusCode());
-        assertEquals("RATE_LIMITED", gemini.getBody().code());
-        assertNotNull(gemini.getBody().timestamp());
+    void mapsAiAndInterviewExceptionsToCleanJson() {
+        ResponseEntity<GlobalExceptionHandler.ApiError> ai = handler.handleAi(
+                new AiException(429, "RATE_LIMITED", "OpenRouter rate limit reached (HTTP 429). Please wait a moment and try again."));
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, ai.getStatusCode());
+        assertEquals("RATE_LIMITED", ai.getBody().code());
+        assertNotNull(ai.getBody().timestamp());
 
         ResponseEntity<GlobalExceptionHandler.ApiError> missing = handler.handleInterview(
                 new InterviewException(404, "INTERVIEW_NOT_FOUND", "Interview not found."));
