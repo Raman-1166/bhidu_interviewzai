@@ -187,7 +187,7 @@ public class InterviewService {
             return interview;
         });
 
-        return QuestionResponse.started(saved.getId(), finalFirstQuestion, finalDomain, finalFocusTopic, finalFirstTopic, firstRound, finalInterviewRound);
+        return QuestionResponse.started(saved.getId(), finalFirstQuestion, finalDomain, finalFocusTopic, finalFirstTopic, firstRound, finalInterviewRound, finalFirstDifficulty);
     }
 
     public QuestionResponse submitAnswer(Long interviewId, AnswerRequest request) {
@@ -390,7 +390,8 @@ public class InterviewService {
         } else if (projectSlot) {
             boolean usableProjectQ = !modelNextQuestion.isEmpty()
                     && !isDuplicateQuestion(modelNextQuestion, snapshot.turns())
-                    && !historyTexts.contains(normalizeQuestion(modelNextQuestion));
+                    && !historyTexts.contains(normalizeQuestion(modelNextQuestion))
+                    && isValidProjectQuestion(modelNextQuestion, snapshot.resumeText(), bankOpt, promptBuilder);
             if (usableProjectQ) {
                 nextQuestion = modelNextQuestion;
                 nextTopic = "Projects";
@@ -405,7 +406,9 @@ public class InterviewService {
                 finalNextRound = "Technical";
             } else {
                 nextQuestion = pickNonDuplicateFallback(snapshot.domain(), snapshot.turns());
-                nextTopic = "Projects";
+                nextTopic = "Technical";
+                nextDifficulty = difficultyOrder.get(0);
+                finalNextRound = "Technical";
             }
         } else if (bankOpt.isPresent() && plannedBankOpt.isPresent()) {
             BankQuestion bankQ = plannedBankOpt.get();
@@ -482,12 +485,14 @@ public class InterviewService {
             }
         });
 
-        // Return only the avatar reaction (plus closing line when done); score, feedback, and gap stay hidden until the final report.
+        // Return avatar reaction, verdict (good|partial|weak), and short spoken feedback (numeric score and gap stay hidden until the final report).
+        String verdict = verdictForAnswer(answerText, finalScore, evaluationSucceeded);
+        String spokenFeedback = evaluationSucceeded ? truncate(finalFeedback, 500) : "";
         if (finalDone) {
             String closing = closingMessage.isEmpty() ? FALLBACK_CLOSING_MESSAGE : closingMessage;
-            return QuestionResponse.finished(reaction, closing);
+            return QuestionResponse.finished(reaction, closing, verdict, spokenFeedback);
         }
-        return QuestionResponse.next(finalNextQuestion, reaction, finalNextTopic, persistedNextRound, persistedFollowUp, notice);
+        return QuestionResponse.next(finalNextQuestion, reaction, finalNextTopic, persistedNextRound, persistedFollowUp, notice, finalNextDifficulty, verdict, spokenFeedback);
     }
 
     private void enforceRateLimit(ClientIpResolver.ResolvedClientIp resolvedIp) {
@@ -617,6 +622,96 @@ public class InterviewService {
         return FALLBACK_NEXT_QUESTION;
     }
 
+    private static final Set<String> PROJECT_STOP_WORDS = Set.of(
+            "about", "after", "again", "built", "using", "based", "build", "create", "created", "developed",
+            "worked", "system", "service", "application", "project", "projects", "backend", "frontend",
+            "spring", "boot", "java", "python", "react", "javascript", "typescript", "mysql", "postgres",
+            "postgresql", "mongodb", "docker", "kafka", "redis", "html", "tailwind", "django", "flask",
+            "fastapi", "pandas", "numpy", "pytorch", "tensorflow", "scikit", "learn", "sql", "rest",
+            "apis", "http", "json", "junit", "mockito", "hibernate", "data", "with", "from", "that",
+            "this", "your", "have", "into", "over", "under", "when", "what", "which", "where", "were",
+            "been", "their", "them", "they", "would", "could", "should", "also", "like", "more", "most",
+            "such", "other", "than", "then", "used", "implemented", "managed", "features", "feature",
+            "user", "users", "role", "search", "code", "design", "logic", "test", "tests", "unit", "validation",
+            "difference", "between", "explain", "compare", "does", "work", "internally"
+    );
+
+    static boolean isValidProjectQuestion(
+            String question,
+            String resumeText,
+            Optional<DomainBank> bankOpt,
+            PromptBuilder promptBuilder) {
+        String normQ = normalizeQuestion(question);
+        if (normQ.isEmpty()) {
+            return false;
+        }
+        Set<String> qTokens = meaningfulTokens(normQ);
+
+        String projectsSection = promptBuilder.extractSections(resumeText).getOrDefault("Projects", "");
+        Set<String> projectTokens = meaningfulTokens(normalizeQuestion(projectsSection));
+        boolean mentionsResumeProject = false;
+        for (String pTok : projectTokens) {
+            if (pTok.length() >= 4 && qTokens.contains(pTok)) {
+                mentionsResumeProject = true;
+                break;
+            }
+        }
+
+        if (!mentionsResumeProject && bankOpt.isPresent()) {
+            for (DomainCatalogService.TopicBank topic : bankOpt.get().topics()) {
+                for (BankQuestion bq : topic.questions()) {
+                    String normBank = normalizeQuestion(bq.text());
+                    if (normQ.equals(normBank)) {
+                        return false;
+                    }
+                    Set<String> bTokens = meaningfulTokens(normBank);
+                    if (bTokens.size() >= 2 && overlapRatio(qTokens, bTokens) >= 0.6) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        if (mentionsResumeProject) {
+            return true;
+        }
+
+        boolean genericTextbook = normQ.contains("difference between") || normQ.contains("vs ") || normQ.contains("versus ");
+        if (genericTextbook) {
+            return false;
+        }
+        String lower = question.toLowerCase(Locale.ROOT);
+        return lower.matches(".*\\b(your|this|that|the)\\s+(?:[a-z0-9-]+\\s+){0,2}(project|app|application|website|api|dashboard|service|system|pipeline|model|portal|capstone)\\b.*")
+                || lower.matches(".*\\byou\\s+(built|created|developed|implemented|designed|deployed|worked\\s+on)\\b.*");
+    }
+
+    private static Set<String> meaningfulTokens(String normalizedText) {
+        Set<String> tokens = new HashSet<>();
+        if (normalizedText == null || normalizedText.isBlank()) {
+            return tokens;
+        }
+        for (String token : normalizedText.split(" ")) {
+            if (token.length() >= 4 && !PROJECT_STOP_WORDS.contains(token)) {
+                tokens.add(token);
+            }
+        }
+        return tokens;
+    }
+
+    private static double overlapRatio(Set<String> a, Set<String> b) {
+        if (a.isEmpty() || b.isEmpty()) {
+            return 0.0;
+        }
+        int shared = 0;
+        for (String t : a) {
+            if (b.contains(t)) {
+                shared++;
+            }
+        }
+        int denom = Math.min(a.size(), b.size());
+        return denom == 0 ? 0.0 : (double) shared / denom;
+    }
+
     private static String normalizeQuestion(String text) {
         if (text == null) {
             return "";
@@ -635,6 +730,31 @@ public class InterviewService {
             return "okay";
         }
         return "think";
+    }
+
+    static String verdictForAnswer(String answerText, Integer score, boolean evaluationSucceeded) {
+        if (isUnsureOrNoAnswer(answerText)) {
+            return "weak";
+        }
+        if (!evaluationSucceeded || score == null) {
+            return "partial";
+        }
+        if (score >= 8) {
+            return "good";
+        }
+        if (score >= 5) {
+            return "partial";
+        }
+        return "weak";
+    }
+
+    private static boolean isUnsureOrNoAnswer(String text) {
+        if (isBlankOrNoAnswer(text)) {
+            return true;
+        }
+        String normalized = text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9'\\s]", " ").replaceAll("\\s+", " ").trim();
+        int words = normalized.isEmpty() ? 0 : normalized.split(" ").length;
+        return words <= 8 && normalized.matches(".*\\b(i\\s+)?(don'?t|do\\s+not)\\s+know\\b.*|.*\\bno\\s+idea\\b.*|.*\\bnot\\s+sure\\b.*|\\b(skip|pass)\\b");
     }
 
     private static int clamp(int value, int min, int max) {

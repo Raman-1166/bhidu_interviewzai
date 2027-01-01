@@ -149,8 +149,8 @@ public class PromptBuilder {
 
                 Ask ONLY the MOST frequently asked real-world interview questions for the "%s" domain, strictly anchored to the candidate's resume:
                 1. Turn 1 was "Introduce yourself".
-                2. Most questions: prioritize the MOST asked core concept interview questions directly testing the actual Skills listed in the resume for "%s" (e.g. Java Backend: OOP, HashMap, ArrayList vs LinkedList, exceptions, Spring Boot DI/REST, JPA/Hibernate, SQL joins/indexes; Data Analyst: SQL joins/GROUP BY/window functions, data cleaning/NULLs, Python/pandas, Excel/Power BI KPIs, statistics; Frontend: JS closures/promises/event loop, React hooks/state, CSS flex/grid, REST).
-                3. Next, ask 1-2 common real-interview questions about the actual Projects, Experience, and Certifications present on the resume. Name the real item; NEVER invent a skill, project, certification, or role.
+                2. When asked for core concepts (NOT during a PROJECT ROUND), prioritize core interview questions directly testing the actual Skills listed in the resume for "%s".
+                3. During a PROJECT ROUND, ask specifically about an actual Project named in <resume_data> (name the project, ask about design choices, challenges/bugs faced, trade-offs, or the candidate's own contribution). NEVER ask generic theory or comparison questions (like ArrayList vs LinkedList) during a PROJECT ROUND, and NEVER invent a project, skill, certification, or role.
                 4. Last (only once answeredCount >= %d - 1, right before ending), ask ONE common HR or behavioural question (e.g. handling tight deadlines, teamwork disagreement, or biggest challenge learned from).
 
                 Questioning rules:

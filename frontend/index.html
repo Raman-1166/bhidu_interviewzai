@@ -37,17 +37,31 @@ main>section:not([hidden]){animation:stepIn .38s cubic-bezier(.22,1,.36,1) both}
 .demo{background:#1b1e23;color:#e9ebee;border-radius:10px;padding:16px;animation:heroCard .55s .1s cubic-bezier(.22,1,.36,1) both;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease}
 .demo:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.22)}
 .hero-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;margin-bottom:12px}.demo .wave{justify-content:center;height:36px;margin-bottom:8px}.demo p{color:#e9ebee;margin:0;font-size:.95rem}.demo small{color:#9aa2ad}
-.bot-tile{background:#1b1e23}
-.bot-solo{max-width:480px;margin:0 auto}
+.bot-tile{background:#12151c}
+.bot-solo{width:100%;max-width:min(540px,calc((100vh - 235px) * 4 / 3));max-height:min(405px,54vh);margin:0 auto}
 .bot-tile.talk{border-color:var(--acc);animation:speakRing 1.8s ease-in-out infinite}
-.bot-tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.bot-tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#12151c;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .bot-tile.avatar-on iframe{opacity:1;pointer-events:auto}
-.bot-tile.avatar-on .wave{display:none}
-.quiz-top{align-items:center;margin-bottom:10px}
+.bot-tile.avatar-on .wave{opacity:0;pointer-events:none;transition:opacity .3s ease}
+.bot-tile .wave{transition:opacity .3s ease}
+#quiz[hidden]{display:flex!important;position:fixed;left:-9999px;top:0;width:540px;height:405px;visibility:hidden;pointer-events:none;overflow:hidden;z-index:-1;animation:none!important}
+body.quiz-mode header{padding:10px 20px}
+body.quiz-mode main{max-width:1060px;margin:0 auto;padding:12px 20px 16px}
+#quiz{width:100%;max-width:1060px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+.quiz-top{width:100%;max-width:860px;margin:0 auto 10px;align-items:center;justify-content:space-between}
 .quiz-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#warn{width:100%;max-width:860px;margin:8px auto 0;text-align:center}
+#warn:empty{display:none}
 .exit-btn{margin:0;padding:5px 12px;font-size:13px}
 .q-swap{animation:qSwap .3s cubic-bezier(.22,1,.36,1) both}
-.one-line{margin:18px 0 0;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;color:var(--ink);font-size:1.05rem;font-weight:500;min-height:54px;display:flex;align-items:center;justify-content:center}
+.one-line{width:100%;max-width:860px;margin:10px auto 0;padding:14px 20px;background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;color:var(--ink);font-size:1.05rem;font-weight:500;min-height:52px;display:flex;align-items:center;justify-content:center}
+@media(max-width:480px){
+ body.quiz-mode main{padding:10px 14px 16px}
+ .quiz-top{gap:8px;justify-content:center;text-align:center}
+ .quiz-meta{justify-content:center;gap:8px}
+ .bot-solo{max-width:100%;max-height:280px}
+ .one-line{padding:12px 14px;font-size:.98rem}
+}
 .report-in{animation:stepIn .36s cubic-bezier(.22,1,.36,1) both}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:none}
@@ -139,8 +153,8 @@ header b{cursor:pointer}
  #setup .setup-step{padding:20px 0}
 }
 .topic-row{margin:10px 0}.topic-row-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;color:var(--ink)}.topic-row progress{height:6px}
-.round-badge{display:inline-block;margin:14px auto 0;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--mut);background:var(--card)}
-.round-badge-wrap{text-align:center}
+.round-badge{display:inline-block;margin:0;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--mut);background:var(--card)}
+.round-badge-wrap{width:100%;max-width:860px;margin:12px auto 0;text-align:center}
 </style></head><body>
 <header><b id="brandHome" role="button" tabindex="0" title="Back to home">Bhidu</b></header>
 <main>
@@ -210,12 +224,12 @@ header b{cursor:pointer}
 <p id="startHint" role="status">Add your resume and allow your microphone</p>
 </div>
 </section>
-<section id="quiz" hidden>
+<section id="quiz" hidden aria-hidden="true" inert>
 <div class="row quiz-top"><div class="quiz-meta"><b id="count"></b><span id="domainTag" class="hint" hidden></span></div><div class="quiz-meta"><b id="time"></b><button type="button" class="alt exit-btn" id="exitQuiz">Exit interview</button></div></div>
-<div class="tile bot-tile bot-solo" id="bot"><iframe id="avatarFrame" data-src="/bhidu-avatar.html?embed=1" title="Bhidu 3D avatar"></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
+<div class="tile bot-tile bot-solo" id="bot"><iframe id="avatarFrame" data-src="/avatar.html?v=2" title="Bhidu 3D avatar" allow="autoplay"></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
 <p id="warn" role="alert"></p>
 <div class="round-badge-wrap"><span id="roundTag" class="round-badge" hidden></span></div>
-<p id="q" class="one-line" style="margin-top:10px" role="status" aria-live="polite"></p>
+<p id="q" class="one-line" role="status" aria-live="polite"></p>
 </section>
 <section id="result" hidden><h1>Interview report</h1><div id="closingBox" class="panel review-box" role="status" hidden><small>Bhidu</small><p id="closingText"></p></div><div id="report" aria-live="polite"></div>
 <button id="retry" hidden>Generate report again</button><button class="alt" id="again">New interview</button></section>
@@ -229,61 +243,76 @@ if(window.pdfjsLib){
 }
 const $=id=>document.getElementById(id);
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false,micReady=false,domainCatalog=[],domainUserPicked=false,memoryClientId="",audioCtx=null,micAnalyser=null,micSource=null,micRaf=null;
+let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,answerStartedAt=0,pauseUntil=0,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false,micReady=false,domainCatalog=[],domainUserPicked=false,memoryClientId="",audioCtx=null,micAnalyser=null,micSource=null,micRaf=null;
 const avatarFrame=$("avatarFrame");
+const AVATAR_STATES=new Set(["idle","wave","listening","thinking","speaking","good","partial","weak"]);
+const AVATAR_STATE_MAP={hello:"wave",listen:"listening",think:"thinking",great:"good",okay:"partial"};
+let avatarActive=false;
+function normalizeAvatarState(mood){
+ if(!mood)return "idle";
+ if(AVATAR_STATES.has(mood))return mood;
+ return AVATAR_STATE_MAP[mood]||"partial";
+}
+function postToAvatar(msg){
+ if(!avatarFrame||!avatarFrame.contentWindow||avatarFailed)return;
+ try{avatarFrame.contentWindow.postMessage(msg,location.origin)}catch(e){}
+}
 function showAvatarFallback(){
  avatarReady=false;avatarFailed=true;
  $("bot")?.classList.remove("avatar-on");
 }
 function activateAvatar(){
  if(!avatarFrame||avatarFailed)return false;
- try{
-  if(typeof avatarFrame.contentWindow?.bhiduReact!=="function"||typeof avatarFrame.contentWindow?.bhiduTalk!=="function")return false;
-  avatarReady=true;
-  $("bot")?.classList.add("avatar-on");
-  requestAnimationFrame(()=>{try{avatarFrame.contentWindow?.dispatchEvent(new Event("resize"))}catch(e){}});
-  if(pendingMood){const m=pendingMood;avatarFrame.contentWindow.bhiduReact(m)}
-  avatarFrame.contentWindow.bhiduTalk(pendingTalk);
-  return true;
- }catch(e){
-  return false;
- }
+ avatarReady=true;
+ $("bot")?.classList.add("avatar-on");
+ postToAvatar({type:"active",value:avatarActive});
+ if(pendingMood)postToAvatar({type:"state",value:pendingMood,talking:pendingMood==="speaking"?pendingTalk:false});
+ else postToAvatar({type:"talk",value:pendingTalk});
+ return true;
 }
 function pingAvatar(){
  if(!avatarFrame||avatarFailed)return;
- try{avatarFrame.contentWindow?.postMessage({bhiduAvatar:"ping"},location.origin)}catch(e){}
+ postToAvatar({type:"ping"});
+}
+function preloadAvatar(){
+ if(!avatarFrame||avatarFailed||avatarRequested||!avatarFrame.dataset.src)return;
+ avatarRequested=true;
+ avatarFrame.src=avatarFrame.dataset.src;
 }
 function ensureAvatarLoaded(){
  if(!avatarFrame||avatarFailed)return;
+ avatarActive=true;
+ if(!avatarRequested)preloadAvatar();
  if(avatarReady){
   $("bot")?.classList.add("avatar-on");
-  requestAnimationFrame(()=>{try{avatarFrame.contentWindow?.dispatchEvent(new Event("resize"))}catch(e){}});
-  return;
- }
- if(!avatarRequested&&avatarFrame.dataset.src){
-  avatarRequested=true;
-  avatarFrame.src=avatarFrame.dataset.src;
+  postToAvatar({type:"active",value:true});
  }else{
   pingAvatar();
  }
 }
+function setAvatarActive(on){
+ avatarActive=!!on;
+ if(avatarReady)postToAvatar({type:"active",value:avatarActive});
+}
 function bhiduTalk(on){
  pendingTalk=!!on;
  if(!avatarReady||!avatarFrame)return;
- try{avatarFrame.contentWindow?.bhiduTalk?.(pendingTalk)}catch(e){}
+ postToAvatar({type:"talk",value:pendingTalk});
 }
 function bhiduReact(mood){
- pendingMood=mood;
+ const next=normalizeAvatarState(mood);
+ pendingMood=next;
+ if(next!=="speaking")pendingTalk=false;
  if(!avatarReady||!avatarFrame)return;
- try{avatarFrame.contentWindow?.bhiduReact?.(mood)}catch(e){}
+ postToAvatar({type:"state",value:next,talking:next==="speaking"?pendingTalk:false});
 }
 window.bhiduTalk=bhiduTalk;
 window.bhiduReact=bhiduReact;
 window.addEventListener("message",e=>{
- if(e.origin!==location.origin||!e.data||!e.data.bhiduAvatar)return;
- if(e.data.bhiduAvatar==="ready"&&!avatarFailed&&!avatarReady){
+ if(e.origin!==location.origin||!avatarFrame||e.source!==avatarFrame.contentWindow||!e.data||typeof e.data!=="object")return;
+ if(e.data.type==="ready"&&!avatarFailed&&!avatarReady){
   activateAvatar();
- }else if(e.data.bhiduAvatar==="error"){
+ }else if(e.data.type==="error"){
   showAvatarFallback();
  }
 });
@@ -291,15 +320,37 @@ if(avatarFrame){
  avatarFrame.onload=()=>{if(avatarRequested&&!avatarReady&&!avatarFailed)pingAvatar()};
  avatarFrame.onerror=showAvatarFallback;
 }
+// Preload avatar hidden before the user reaches the interview screen
+if("requestIdleCallback" in window){
+ requestIdleCallback(()=>preloadAvatar(),{timeout:1200});
+}else{
+ setTimeout(preloadAvatar,300);
+}
 function show(id){
  $("land").hidden=true;
- ["setup","quiz","result"].forEach(s=>{$(s).hidden=s!==id});
+ ["setup","quiz","result"].forEach(s=>{
+  const el=$(s),hide=s!==id;
+  el.hidden=hide;
+  if(s==="quiz"){
+   el.setAttribute("aria-hidden",String(hide));
+   if(hide)el.setAttribute("inert","");
+   else el.removeAttribute("inert");
+  }
+ });
+ document.body.classList.toggle("quiz-mode",id==="quiz");
  if(id==="quiz")ensureAvatarLoaded();
+ else setAvatarActive(false);
  scrollTo(0,0);
 }
 function showHome(){
  $("land").hidden=false;
- ["setup","quiz","result"].forEach(s=>{$(s).hidden=true});
+ ["setup","quiz","result"].forEach(s=>{
+  const el=$(s);
+  el.hidden=true;
+  if(s==="quiz"){el.setAttribute("aria-hidden","true");el.setAttribute("inert","")}
+ });
+ document.body.classList.remove("quiz-mode");
+ setAvatarActive(false);
  scrollTo(0,0);
 }
 const KEY="bhidu-resume",CLIENT_KEY="bhidu-client-id",F=["resume","level","domain","topic","round"];
@@ -495,13 +546,30 @@ if(dropZone){
  dropZone.addEventListener("drop",e=>{const f=e.dataTransfer?.files?.[0];if(f)handleResumeFile(f)});
 }
 function say(text,done){
- let over=false;const end=()=>{if(over)return;over=true;$("bot").classList.remove("talk");bhiduTalk(false);done&&done()};
+ let over=false,started=false,watch=null,fallback=null;
+ const end=()=>{
+  if(over)return;
+  over=true;
+  clearInterval(watch);clearTimeout(fallback);
+  $("bot").classList.remove("talk");
+  bhiduTalk(false);
+  done&&done();
+ };
  try{
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.rate=.95;
-  u.onend=u.onerror=end;$("bot").classList.add("talk");bhiduTalk(true);speechSynthesis.speak(u);setTimeout(end,4000+text.length*100);
+  if(!window.speechSynthesis){end();return}
+  speechSynthesis.cancel();
+  bhiduTalk(false);
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.rate=.95;
+  u.onstart=()=>{if(over)return;started=true;$("bot").classList.add("talk");bhiduTalk(true)};
+  u.onpause=()=>{if(!over)bhiduTalk(false)};
+  u.onresume=()=>{if(!over)bhiduTalk(true)};
+  u.onend=u.onerror=end;
+  speechSynthesis.speak(u);
+  watch=setInterval(()=>{if(!over&&started&&!speechSynthesis.speaking&&!speechSynthesis.pending)end()},250);
+  fallback=setTimeout(end,4000+text.length*100);
  }catch(e){end()}
 }
-function stopMic(){clearTimeout(hush);listening=false;if(rec){rec.onresult=rec.onend=rec.onerror=null;rec.abort();rec=null}}
+function stopMic(){clearTimeout(hush);pauseUntil=0;listening=false;if(rec){rec.onresult=rec.onend=rec.onerror=null;rec.abort();rec=null}}
 function typing(){
  stopMic();typed=true;
  const m="Voice input is unavailable here. Please open this page in Chrome on a laptop to speak with Bhidu.";
@@ -588,13 +656,17 @@ $("test").onclick=()=>{
 };
 function record(){
  const before=spokenAnswer;
- bhiduReact("listen");
+ bhiduReact("listening");
  listen(t=>{
-  clearTimeout(hush);const all=(before+" "+t).trim();spokenAnswer=all;
+  clearTimeout(hush);const all=(before+" "+t).trim();
+  if(!all){pauseUntil=0;return}
+  spokenAnswer=all;
   const short=all.split(/\s+/).length<=12;
   const again=short&&/\b(repeat|say (that|it) again|come again|pardon|once more|dobara|phir se)\b|दोबारा|फिर से|रिपीट/i.test(all);
   const stopNow=short&&/\b(end|stop|finish|quit) (the )?interview\b/i.test(all);
+  pauseUntil=again||stopNow?0:Date.now()+5000;
   hush=setTimeout(()=>{
+   pauseUntil=0;
    if(again){spokenAnswer="";clock();hearAnswer()}
    else if(stopNow){finish(hasSubmittedAnswer?"Thank you for practising with me today! That wraps up our mock interview. Let me put together your detailed report now.":"")}
    else submitAnswer();
@@ -609,12 +681,22 @@ function hearAnswer(){
  clearTimeout(speakDelay);speakDelay=null;
  const id=run,num=n;stopMic();
  if(currentQuestion)setQuestionText(currentQuestion);
+ bhiduReact("speaking");
  say(currentQuestion||$("q").textContent,()=>{if(id===run&&num===n&&!busy&&!typed&&!$("quiz").hidden)record()});
 }
 function clock(){
- let left=120;clearInterval(timer);
- const tick=()=>{$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");if(left--<=0)submitAnswer()};
- tick();timer=setInterval(tick,1000);
+ answerStartedAt=Date.now();pauseUntil=0;clearInterval(timer);
+ const tick=()=>{
+  const elapsed=Math.floor((Date.now()-answerStartedAt)/1000);
+  const label=Math.floor(elapsed/60)+":"+String(elapsed%60).padStart(2,"0");
+  if(pauseUntil>0){
+   const leftSec=Math.max(1,Math.ceil((pauseUntil-Date.now())/1000));
+   $("time").textContent=label+" · Next in "+leftSec+"s";
+  }else{
+   $("time").textContent=label;
+  }
+ };
+ tick();timer=setInterval(tick,250);
 }
 function setQuestionText(text){
  const el=$("q");
@@ -622,6 +704,11 @@ function setQuestionText(text){
  void el.offsetWidth;
  el.textContent=text;
  el.classList.add("q-swap");
+}
+function setQuestionCount(num,round,difficulty){
+ const isTech=/^technical$/i.test(round||"");
+ const diff=isTech&&difficulty?(" · "+difficulty.charAt(0).toUpperCase()+difficulty.slice(1).toLowerCase()):"";
+ $("count").textContent="Question "+num+diff;
 }
 function setRoundBadge(round,isFollowUp){
  const el=$("roundTag");
@@ -650,11 +737,14 @@ async function startInterview(){
    $("domainTag").textContent="Domain: "+data.domain+(data.focusTopic?" · "+data.focusTopic:"");
    $("domainTag").hidden=false;
   }
+  setQuestionCount(1,data.round||"",data.difficulty||"");
   setRoundBadge(data.round||"",false);
   setQuestionText(currentQuestion);
   busy=false;
-  bhiduReact("hello");
-  clock();hearAnswer();
+  bhiduReact("wave");
+  clock();
+  clearTimeout(speakDelay);
+  speakDelay=setTimeout(()=>{speakDelay=null;if(id===run&&!busy&&!$("quiz").hidden)hearAnswer()},1800);
  }catch(x){
   if(id!==run)return;
   busy=false;
@@ -673,6 +763,7 @@ $("start").onclick=async()=>{
   return;
  }
  $("start").disabled=true;$("msg").textContent="Checking connection to Bhidu...";
+ preloadAvatar();
  const st=await checkBackend(true);
  $("start").disabled=false;
  if(!st.ready){$("msg").textContent=st.error;return}
@@ -689,40 +780,67 @@ async function submitAnswer(){
  const a=pendingAnswer!==null?pendingAnswer:(spokenAnswer.trim()||"(no answer)");
  clearInterval(timer);clearTimeout(retryTimer);retryTimer=null;stopMic();busy=true;pendingAnswer=a;
  setQuestionText("Thinking...");
+ bhiduReact("thinking");
+ const ctrl=new AbortController(),to=setTimeout(()=>ctrl.abort(),50000);
  try{
   const res=await fetch("/api/interviews/"+encodeURIComponent(interviewId)+"/answers",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({answer:a})
+   body:JSON.stringify({answer:a}),
+   signal:ctrl.signal
   });
   const data=await res.json().catch(()=>({}));
   if(id!==run)return;
   if(!res.ok)throw new Error(readError(res,data));
   retryCount=0;pendingAnswer=null;spokenAnswer="";hasSubmittedAnswer=true;
-  if(data.reaction)bhiduReact(data.reaction);
+  const verdict=["good","partial","weak"].includes(data.verdict)?data.verdict:(data.reaction==="great"?"good":(data.reaction==="think"?"weak":"partial"));
+  const spokenFeedback=(typeof data.feedback==="string"?data.feedback:"").trim();
+  bhiduReact(verdict);
   if(data.notice)$("warn").textContent=data.notice;
   else if($("warn").textContent.startsWith("Your answer was saved."))$("warn").textContent="";
-  if(data.done)return finish(data.closingMessage||"");
+  if(data.done){
+   clearTimeout(speakDelay);
+   const closing=data.closingMessage||"";
+   speakDelay=setTimeout(()=>{
+    speakDelay=null;if(id!==run)return;
+    if(spokenFeedback){
+     setQuestionText(spokenFeedback);
+     bhiduReact("speaking");
+     say(spokenFeedback,()=>{if(id===run)finish(closing)});
+    }else finish(closing);
+   },1500);
+   return;
+  }
   if(!data.question)throw new Error("Server did not return the next question.");
   n++;nudged=false;currentQuestion=data.question;
-  $("count").textContent="Question "+n;
+  setQuestionCount(n,data.round||"",data.difficulty||"");
   setRoundBadge(data.round||"",!!data.followUp);
-  setQuestionText(currentQuestion);$("time").textContent="";
-  busy=false;
+  $("time").textContent="";
   const nextNum=n;
-  clock();
   clearTimeout(speakDelay);
-  speakDelay=setTimeout(()=>{speakDelay=null;if(id===run&&nextNum===n&&!busy&&!$("quiz").hidden)hearAnswer()},1500);
+  speakDelay=setTimeout(()=>{
+   speakDelay=null;if(id!==run||nextNum!==n||$("quiz").hidden)return;
+   const askNext=()=>{if(id!==run||nextNum!==n||$("quiz").hidden)return;setQuestionText(currentQuestion);busy=false;clock();hearAnswer()};
+   if(spokenFeedback){
+    setQuestionText(spokenFeedback);
+    bhiduReact("speaking");
+    say(spokenFeedback,askNext);
+   }else{
+    askNext();
+   }
+  },1500);
  }catch(x){
   if(id!==run)return;
   busy=false;
-  const msg="Could not submit your answer: "+(x&&x.message?x.message:"Unknown error");
+  bhiduReact("partial");
+  const isTimeout=x&&x.name==="AbortError";
+  const msg="Could not submit your answer: "+(isTimeout?"Request timed out":(x&&x.message?x.message:"Unknown error"));
   if(retryCount<2){retryCount++;setQuestionText(msg+" Retrying...");retryTimer=setTimeout(()=>{retryTimer=null;if(id===run)submitAnswer()},3000)}
   else setQuestionText(msg);
- }
+ }finally{clearTimeout(to)}
 }
 function add(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-function release(keepSpeech=false){clearInterval(timer);clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;stopMic();stopMicMeter();if(!keepSpeech){bhiduTalk(false);try{speechSynthesis.cancel()}catch(e){}}stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
+function release(keepSpeech=false){clearInterval(timer);pauseUntil=0;clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;stopMic();stopMicMeter();if(!keepSpeech){bhiduTalk(false);try{speechSynthesis.cancel()}catch(e){}}stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
 function addListPanel(title,items,parent,ordered=false){
  const c=add("div","",parent);c.className="panel";
  const h=add("h2",title,c);h.style.marginTop="0";
@@ -819,7 +937,7 @@ function resetToHome(){
  run++;interviewId=null;currentQuestion="";resumeDraft="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;retryCount=0;n=0;busy=false;micReady=false;
  pendingMood=null;pendingTalk=false;
  release(false);
- if(avatarReady){try{avatarFrame.contentWindow?.bhiduReact?.("idle")}catch(e){}}
+ if(avatarReady)bhiduReact("idle");
  $("closingBox").hidden=true;$("closingText").textContent="";
  $("domainTag").hidden=true;$("domainTag").textContent="";
  setRoundBadge("",false);

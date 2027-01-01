@@ -59,7 +59,8 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("minimum 5"));
         assertTrue(prompt.contains("maximum 15"));
         assertTrue(prompt.contains("MOST frequently asked"));
-        assertTrue(prompt.contains("Projects, Experience, and Certifications"));
+        assertTrue(prompt.contains("actual Project named in <resume_data>"));
+        assertTrue(prompt.contains("NEVER ask generic theory or comparison questions"));
         assertTrue(prompt.contains("HR or behavioural question"));
         assertTrue(prompt.contains("NEVER repeat"));
         assertTrue(prompt.contains("AT MOST ONE focused follow-up"));

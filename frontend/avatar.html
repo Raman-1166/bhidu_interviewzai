@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bhidu Avatar</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#12151c;color-scheme:dark}
+#stage{position:fixed;inset:0;width:100%;height:100%;background:#12151c;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;background:transparent}
+</style>
+</head><body>
+<div id="stage"></div>
+<script type="module">
+import { THREE, GLTFLoader, RoomEnvironment, MeshoptDecoder } from './assets/three-avatar-v2.js';
+
+const VALID_STATES = new Set(['idle', 'wave', 'listening', 'thinking', 'speaking', 'good', 'partial', 'weak']);
+const PARENT_ORIGIN = location.origin && location.origin !== 'null' ? location.origin : null;
+const stage = document.getElementById('stage');
+
+let i = 0, state = 'idle', bones = {}, faces = [], base = {}, since = 0;
+let speakingAudio = false, active = true, avatarReady = false, avatarFailed = false, lastError = '';
+let renderer = null, scene = null, cam = null, sun = null, animRunning = false;
+
+function postToParent(msg) {
+  if (window.parent && window.parent !== window && PARENT_ORIGIN) {
+    window.parent.postMessage(msg, PARENT_ORIGIN);
+  }
+}
+
+function reportError(err) {
+  const message = err && err.message ? err.message : String(err || 'Unknown avatar error');
+  avatarFailed = true;
+  avatarReady = false;
+  lastError = message;
+  console.error('[Bhidu avatar]', err);
+  postToParent({ type: 'error', message });
+}
+
+const set = (s, _label) => {
+  if (!VALID_STATES.has(s)) return;
+  state = s;
+  since = performance.now();
+  if (s !== 'speaking') speakingAudio = false;
+};
+
+const setTalk = (on) => {
+  speakingAudio = !!on && state === 'speaking';
+};
+
+const glbPromise = fetch('./assets/bhidu-v2.glb').then(res => {
+  if (!res.ok) throw new Error('Failed to load model: HTTP ' + res.status);
+  return res.arrayBuffer();
+});
+const shavedPromise = fetch('./assets/shaved-v2.jpg').then(res => {
+  if (!res.ok) throw new Error('Failed to load face texture: HTTP ' + res.status);
+  return res.blob();
+}).then(blob => createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+shavedPromise.catch(() => {});
+
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.append(renderer.domElement);
+  scene = new THREE.Scene();
+  cam = new THREE.PerspectiveCamera(24, 1, .1, 20);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .85;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+  scene.environmentIntensity = .5;
+  const rim = new THREE.DirectionalLight(0xffc48a, 2.2);
+  rim.position.set(-2, 1.5, -1.5);
+  scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, .8));
+  sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(1, 2, 2);
+  scene.add(sun);
+  const resize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(stage);
+  resize();
+} catch (err) {
+  reportError(err);
+}
+
+// ===== Hero upgrade: only the character is touched =====
+const HU={uTime:{value:0},uSway:{value:new THREE.Vector3()},uSun:{value:new THREE.Vector3()},uDim:{value:.87}};
+let heroHead,hair,eye=[0,0],eyeNext=0,sway=new THREE.Vector3(),vel=new THREE.Vector3(),last=0;
+
+// 1. Smoother high-poly surface (Phong tessellation; keeps rig and blend shapes)
+function subdivide(g,alpha=.6){
+ const P=g.attributes.position,N=g.attributes.normal,idx=g.index.array,n=P.count,mids=new Map(),pairs=[],out=[];
+ const key=i=>P.getX(i).toFixed(5)+','+P.getY(i).toFixed(5)+','+P.getZ(i).toFixed(5),sm=new Map();
+ for(let i=0;i<n;i++){const k=key(i);if(!sm.has(k))sm.set(k,new THREE.Vector3());sm.get(k).add(new THREE.Vector3().fromBufferAttribute(N,i))}
+ for(const v of sm.values())v.normalize();
+ const mid=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;let m=mids.get(k);if(m===undefined){m=n+pairs.length;pairs.push([a,b]);mids.set(k,m)}return m};
+ for(let i=0;i<idx.length;i+=3){const a=idx[i],b=idx[i+1],c=idx[i+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);out.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
+ const grow=at=>{const s=at.itemSize,A=new Float32Array((n+pairs.length)*s);
+  for(let i=0;i<n;i++)for(let k=0;k<s;k++)A[i*s+k]=at.getComponent(i,k);
+  pairs.forEach(([a,b],j)=>{for(let k=0;k<s;k++)A[(n+j)*s+k]=(A[a*s+k]+A[b*s+k])/2});return new THREE.BufferAttribute(A,s)};
+ const G=new THREE.BufferGeometry();G.setIndex(out);
+ for(const name in g.attributes)if(!name.startsWith('skin'))G.setAttribute(name,grow(g.attributes[name]));
+ const SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,I=new Uint16Array((n+pairs.length)*4),W=new Float32Array((n+pairs.length)*4);
+ for(let i=0;i<n;i++)for(let k=0;k<4;k++){I[i*4+k]=SI.getComponent(i,k);W[i*4+k]=SW.getComponent(i,k)}
+ pairs.forEach(([a,b],j)=>{const w=new Map();for(const v of[a,b])for(let k=0;k<4;k++)w.set(I[v*4+k],(w.get(I[v*4+k])||0)+W[v*4+k]/2);
+  const top=[...w].sort((x,y)=>y[1]-x[1]).slice(0,4),s=top.reduce((q,x)=>q+x[1],0)||1;top.forEach(([bi,bw],k)=>{I[(n+j)*4+k]=bi;W[(n+j)*4+k]=bw/s})});
+ G.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));G.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));
+ const NP=G.attributes.position,m=new THREE.Vector3(),pa=new THREE.Vector3(),pb=new THREE.Vector3(),va=new THREE.Vector3(),vb=new THREE.Vector3();
+ pairs.forEach(([a,b],j)=>{va.fromBufferAttribute(P,a);vb.fromBufferAttribute(P,b);const na=sm.get(key(a)),nb=sm.get(key(b));m.addVectors(va,vb).multiplyScalar(.5);
+  if(na.dot(nb)<.5)return;
+  const da=na.dot(pa.subVectors(m,va)),db=nb.dot(pb.subVectors(m,vb));pa.copy(m).addScaledVector(na,-da);pb.copy(m).addScaledVector(nb,-db);
+  m.lerp(pa.add(pb).multiplyScalar(.5),alpha);NP.setXYZ(n+j,m.x,m.y,m.z)});
+ for(const name in g.morphAttributes)G.morphAttributes[name]=g.morphAttributes[name].map(a=>{const r=grow(a);r.name=a.name;return r});
+ G.morphTargetsRelative=g.morphTargetsRelative;return G;
+}
+
+// 2. Skin scattering, rim light, cloth motion: shader additions on the character's materials only
+function shade(mesh,{skin=0,rim=1,cloth=0}){
+ const mt=mesh.material;
+ mt.onBeforeCompile=s=>{Object.assign(s.uniforms,HU);
+  s.fragmentShader='uniform vec3 uSun;uniform float uDim;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 hv=normalize(vViewPosition);
+   float ndl=dot(normal,uSun);
+   float band=smoothstep(-.45,.1,ndl)*(1.-smoothstep(.1,.65,ndl));
+   outgoingLight*=uDim;
+   outgoingLight+=diffuseColor.rgb*vec3(.30,.055,.025)*band*${skin.toFixed(2)};
+   float fr=pow(1.-clamp(dot(normal,hv),0.,1.),3.);
+   float sideL=smoothstep(.15,.9,-normal.x),sideR=smoothstep(.35,.95,normal.x);
+   if(${skin.toFixed(2)}>0.){float lit=smoothstep(.01,.12,dot(diffuseColor.rgb,vec3(.33)));sideL*=lit;sideR*=lit;}
+   outgoingLight+=fr*(vec3(.42,.22,.09)*sideL+vec3(.07,.12,.24)*sideR)*${rim.toFixed(2)};
+   #include <opaque_fragment>`);
+  if(cloth)s.vertexShader='attribute float cw;uniform float uTime;uniform vec3 uSway;\n'+s.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
+   float rip=sin(position.y*55.+position.x*38.-uTime*4.6)*.6+sin(position.x*80.+position.y*21.-uTime*7.1)*.4;
+   transformed+=(uSway+normalize(objectNormal)*(rip*.5+.5)*length(uSway)*.8)*cw;`);
+ };
+ mt.customProgramCacheKey=()=>'hero'+skin+rim+cloth;mt.needsUpdate=true;
+}
+
+// even out freckles and blotches on the skin; hair, beard, eyes and lips keep their detail
+function cleanSkin(mt){
+ const old=mt.map,img=old.image,w=img.width,h=img.height,mk=f=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.filter=f;x.drawImage(img,0,0);return [c,x]};
+ const [c,x]=mk('none'),[,bx]=mk('blur(5px)'),A=x.getImageData(0,0,w,h),a=A.data,b=bx.getImageData(0,0,w,h).data;
+ for(let i=0;i<a.length;i+=4){const r=b[i],g=b[i+1],l=.3*r+.6*g+.1*b[i+2],d=Math.abs(.3*a[i]+.6*a[i+1]+.1*a[i+2]-l);
+  if(l>80&&r>g*1.15&&d<42)for(let k=0;k<3;k++)a[i+k]+=(b[i+k]-a[i+k])*.7}
+ x.putImageData(A,0,0);const t=new THREE.CanvasTexture(c);t.flipY=old.flipY;t.colorSpace=old.colorSpace;t.wrapS=old.wrapS;t.wrapT=old.wrapT;t.channel=old.channel;t.anisotropy=old.anisotropy;mt.map=t;
+}
+
+// clean-shaven face texture, loaded from cached file
+async function shave(mt){
+ const old=mt.map,img=await shavedPromise;
+ const t=new THREE.Texture(img);t.flipY=false;t.colorSpace=old.colorSpace;t.wrapS=old.wrapS;t.wrapT=old.wrapT;t.channel=old.channel;t.needsUpdate=true;mt.map=t;
+}
+
+// 3. Strand hair and beard, grown from the dark areas of the head texture
+function strands(head){
+ if(!head.material.map)return {lines:new THREE.Object3D(),names:[]};
+ const g=head.geometry,P=g.attributes.position,U=g.attributes.uv,I=g.index.array,img=head.material.map.image;
+ const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+ const px=x.getImageData(0,0,c.width,c.height).data;
+ const world=[],v=new THREE.Vector3();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);head.applyBoneTransform(i,v);world.push(v.clone().applyMatrix4(head.matrixWorld))}
+ const ey=bones.LeftEye.getWorldPosition(new THREE.Vector3()),hb=bones.Head.getWorldPosition(new THREE.Vector3()),centre=new THREE.Vector3(0,ey.y,ey.z-.08);
+ const area=[],tri=new THREE.Triangle();let total=0;
+ for(let i=0;i<I.length;i+=3){tri.set(world[I[i]],world[I[i+1]],world[I[i+2]]);const y=(tri.a.y+tri.b.y+tri.c.y)/3,z=(tri.a.z+tri.b.z+tri.c.z)/3;
+  const isHair=y>ey.y+.048||(z<ey.z-.085&&y>ey.y-.02),isBeard=y<ey.y-.058&&y>ey.y-.15&&z>ey.z-.075;
+  const lips=Math.abs((tri.a.x+tri.b.x+tri.c.x)/3)<.032&&y<ey.y-.064&&y>ey.y-.094;
+  if(isHair||(isBeard&&!lips)){total+=tri.getArea();area.push([total,i,isBeard])}}
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const names=['jawOpen','jawForward','mouthSmileLeft','mouthSmileRight','mouthPucker','mouthFunnel','mouthClose','viseme_aa','viseme_E','viseme_O','viseme_PP','cheekSquintLeft','cheekSquintRight','browInnerUp'].filter(n=>n in head.morphTargetDictionary);
+ const src=names.map(n=>g.morphAttributes.position[head.morphTargetDictionary[n]]),pos=[],col=[],mor=names.map(()=>[]);
+ const inv=head.matrixWorld.clone().invert();
+ for(let s=0,made=0;s<60000&&made<11000;s++){
+  const r=rnd()*total;let lo=0,hi=area.length-1;while(lo<hi){const q=(lo+hi)>>1;area[q][0]<r?lo=q+1:hi=q}
+  const [,i,beard]=area[lo],ids=[I[i],I[i+1],I[i+2]];let a=rnd(),b=rnd();if(a+b>1){a=1-a;b=1-b}const w=[1-a-b,a,b];
+  let u=0,t=0;ids.forEach((id,k)=>{u+=U.getX(id)*w[k];t+=U.getY(id)*w[k]});
+  const o=(Math.min(c.height-1,Math.max(0,t*c.height|0))*c.width+Math.min(c.width-1,Math.max(0,u*c.width|0)))*4;
+  if(.3*px[o]+.6*px[o+1]+.1*px[o+2]>48)continue;
+  const root=new THREE.Vector3();ids.forEach((id,k)=>root.addScaledVector(world[id],w[k]));
+  tri.set(world[ids[0]],world[ids[1]],world[ids[2]]);const nor=tri.getNormal(new THREE.Vector3());if(nor.dot(root.clone().sub(centre))<0)nor.negate();
+  const top=!beard&&root.y>ey.y+.085;
+  const flow=beard?V(root.x*1.2,-1,.15):top?V(.75,.05,-.35):V(root.x*.4,-1,-.35);
+  const len=(beard?.0032:top?.012:.006)*(.85+rnd()*.3),lift=beard?.3:top?.14:.08;
+  const dir=nor.clone().multiplyScalar(lift).add(flow).add(new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.16)).normalize();
+  const pts=[root];let d=dir.clone();for(let k=1;k<=3;k++){d.y-=.1;d.normalize();pts.push(pts[k-1].clone().addScaledVector(d,len/3))}
+  const tone=new THREE.Color().setRGB(px[o]/255,px[o+1]/255,px[o+2]/255,THREE.SRGBColorSpace).multiplyScalar(.7+rnd()*.7);
+  const deltas=src.map(at=>{const m=new THREE.Vector3();ids.forEach((id,k)=>m.addScaledVector(v.fromBufferAttribute(at,id),w[k]));return m});
+  for(let k=0;k<3;k++)for(const e of[k,k+1]){const q=pts[e].clone().applyMatrix4(inv);pos.push(q.x,q.y,q.z);const h=1+e*.16;col.push(tone.r*h,tone.g*h,tone.b*h);deltas.forEach((m,j)=>mor[j].push(m.x,m.y,m.z))}
+  made++;
+ }
+ const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));hg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ hg.morphAttributes.position=mor.map(a=>new THREE.Float32BufferAttribute(a,3));hg.morphTargetsRelative=true;
+ const lines=new THREE.LineSegments(hg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.75}));
+ lines.frustumCulled=false;lines.matrixAutoUpdate=true;head.matrixWorld.decompose(lines.position,lines.quaternion,lines.scale);
+ scene.add(lines);lines.updateMatrixWorld(true);bones.Head.attach(lines);
+ return {lines,names};
+}
+
+function hero(root,done){
+ const mesh={};root.traverse(o=>{if(o.isSkinnedMesh)mesh[o.name]=o});root.updateMatrixWorld(true);
+ for(const n of ['AvatarHead','AvatarBody','outfit_top','outfit_bottom'])mesh[n].geometry=subdivide(mesh[n].geometry);
+ // 4. PBR surface response per material
+ const pbr={AvatarHead:[.66,.22],AvatarBody:[.6,.25],outfit_top:[.94,.06],outfit_bottom:[.82,.12],outfit_shoes:[.42,.5],AvatarLeftEyeball:[.14,.4],AvatarRightEyeball:[.14,.4],AvatarTeethUpper:[.25,.3],AvatarTeethLower:[.25,.3]};
+ for(const n in pbr){const m=mesh[n].material;m.roughness=pbr[n][0];if('specularIntensity' in m){m.specularIntensity=pbr[n][1];m.specularColor.setRGB(1,1,1)}
+  if(m.map)m.map.anisotropy=renderer.capabilities.getMaxAnisotropy()}
+ const top=mesh.outfit_top,g=top.geometry,cw=new Float32Array(g.attributes.position.count),v=new THREE.Vector3(),sm=THREE.MathUtils.smoothstep;
+ const chest=bones.Spine2.getWorldPosition(new THREE.Vector3()).y,hips=bones.Hips.getWorldPosition(new THREE.Vector3()).y;
+ for(let i=0;i<cw.length;i++){v.fromBufferAttribute(g.attributes.position,i);top.applyBoneTransform(i,v);v.applyMatrix4(top.matrixWorld);
+  cw[i]=Math.max(1-sm(v.y,hips,chest),sm(Math.abs(v.x),.17,.27)*.6*(1-sm(v.y,chest,chest+.12)))}
+ g.setAttribute('cw',new THREE.BufferAttribute(cw,1));
+ shade(mesh.AvatarHead,{skin:.6,rim:.2});shade(mesh.AvatarBody,{skin:.6,rim:.2});
+ shade(top,{rim:.32,cloth:1});shade(mesh.outfit_bottom,{rim:.28});shade(mesh.outfit_shoes,{rim:.4});
+ cam.updateMatrixWorld();HU.uSun.value.copy(sun.position).normalize().transformDirection(cam.matrixWorldInverse);
+ heroHead=mesh.AvatarHead;if(heroHead.material.map)shave(heroHead.material).then(()=>{cleanSkin(heroHead.material);hair=strands(heroHead)}).then(done).catch(reportError);else done();
+}
+
+function heroTick(t,m,smile,brow){
+ if(!heroHead)return;const dt=last?Math.max(0,Math.min(.05,t-last)):.016;last=Math.max(last,t);
+ // cloth: damped spring pushed by a gusting breeze
+ const gust=m*(.55+.3*Math.sin(t*.9)+.15*Math.sin(t*2.3+1));
+ const goal=new THREE.Vector3(.0075*gust,.0012*gust*Math.sin(t*3),.0035*gust);
+ vel.addScaledVector(goal.sub(sway),60*dt).multiplyScalar(Math.exp(-5*dt));sway.addScaledVector(vel,dt);
+ const top=heroHead.parent.getObjectByName('outfit_top');
+ HU.uSway.value.copy(sway).applyQuaternion(top.getWorldQuaternion(new THREE.Quaternion()).invert()).divide(top.getWorldScale(new THREE.Vector3()));
+ HU.uTime.value=t;
+ // lifelike idle: breathing and slow weight shift
+ const set_=(n,x=0,y=0,z=0)=>{const b=bones[n],r=base[n];if(b)b.rotation.set(r.x+x*m,r.y+y*m,r.z+z*m)};
+ const shift=Math.sin(t*.47)*.7+Math.sin(t*.21+2)*.3,breath=Math.sin(t*1.5);
+ set_('Hips',0,Math.sin(t*.31)*.025,shift*.012);set_('Spine',0,0,-shift*.009);set_('Spine1',breath*.008,Math.sin(t*.37+1)*.014,-shift*.005);
+ set_('Neck',Math.sin(t*.83)*.012,Math.sin(t*.53)*.016,Math.sin(t*.29)*.01);
+ set_('LeftShoulder',0,0,breath*.012);set_('RightShoulder',0,0,-breath*.012);
+ // extra blend shapes: cheeks, dimples, brows, eye darts, lip shapes while speaking
+ face('cheekSquintLeft',smile*.45);face('cheekSquintRight',smile*.45);face('mouthDimpleLeft',smile*.1);face('mouthDimpleRight',smile*.1);
+ face('eyeSquintLeft',.08+smile*.15);face('eyeSquintRight',.08+smile*.15);face('browOuterUpLeft',brow*.5);face('browOuterUpRight',brow*.35);
+ if(t>eyeNext){eyeNext=t+.9+Math.random()*2.2;eye=[(Math.random()-.5)*.09*m,0]}
+ const ex=eye[0];face('eyeLookOutLeft',Math.max(0,ex),.35);face('eyeLookInRight',Math.max(0,ex),.35);face('eyeLookInLeft',Math.max(0,-ex),.35);face('eyeLookOutRight',Math.max(0,-ex),.35);
+ const talk=state==='speaking'&&speakingAudio,vi=Math.floor(t*7.3)%4;['viseme_aa','viseme_E','viseme_O','viseme_PP'].forEach((n,i)=>face(n,talk&&i===vi?.4:0,.3));
+ hair?.names.forEach((n,i)=>hair.lines.morphTargetInfluences[i]=heroHead.morphTargetInfluences[heroHead.morphTargetDictionary[n]]);
+}
+
+function face(name,v,k=.15){for(const m of faces){const n=m.morphTargetDictionary[name];if(n!==undefined)m.morphTargetInfluences[n]+=(v-m.morphTargetInfluences[n])*k}}
+function pose(name,x=0,y=0,z=0,k=.08){const b=bones[name],r=base[name];if(!b)return;b.rotation.x+=(r.x+x-b.rotation.x)*k;b.rotation.y+=(r.y+y-b.rotation.y)*k;b.rotation.z+=(r.z+z-b.rotation.z)*k}
+function arm(name,x,y,z){const b=bones[name];if(!b)return;b.rotation.x+=(x-b.rotation.x)*.08;b.rotation.y+=(y-b.rotation.y)*.08;b.rotation.z+=(z-b.rotation.z)*.08}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Gestures: world directions for [upper arm, forearm, thumb]. The character's right hand is on screen left.
+const V=(x,y,z)=>new THREE.Vector3(x,y,z).normalize();
+const rest=s=>[V(s*.16,-1,0),V(s*.08,-1,.12),V(0,0,1),.25];
+const cur={Right:rest(-1),Left:rest(1)};
+function target(side,t){
+ const s=side==='Right'?-1:1, r=side==='Right';
+ if(state==='wave'&&r)return[V(-.75,-.45,.35),V(-.15+Math.sin(t*9)*.35,1,.25),V(1,0,0),0];
+ if(state==='thinking'&&r)return[V(-.12,-.9,.45),V(.5,.86,.05),V(0,1,-.3),.9];
+ if(state==='speaking')return[V(s*.22,-1,.28),V(-s*.15,.2+Math.sin(t*3+s)*.25,1),V(s,.4,0),.15];
+ if(state==='good'&&r)return[V(-.3,-.85,.45),V(.15,.55,.8),V(0,1,0),1.5];
+ if(state==='partial'&&r)return[V(-.3,-.9,.35),V(-.35,.25,.9),V(-1,.1,0),0];
+ if(state==='weak')return[V(s*.3,-.9,.3),V(s*.45,.05,.9),V(s,.1,0),0];
+ return rest(s);
+}
+const wp=b=>b.getWorldPosition(new THREE.Vector3());
+function turn(b,q){const pq=b.parent.getWorldQuaternion(new THREE.Quaternion());b.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq));b.updateWorldMatrix(false,true)}
+const aim=(b,child,dir)=>turn(b,new THREE.Quaternion().setFromUnitVectors(wp(child).sub(wp(b)).normalize(),dir));
+function gesture(t){
+ for(const side of ['Right','Left']){
+  const up=bones[side+'Arm'],low=bones[side+'ForeArm'],hand=bones[side+'Hand'],th=bones[side+'HandThumb3'];if(!up||!low||!hand)return;
+  const goal=target(side,t),c=cur[side];for(let n=0;n<3;n++)c[n].lerp(goal[n],.09).normalize();c[3]+=(goal[3]-c[3])*.09;
+  for(const b of [up,low,hand])b.rotation.copy(base[b.name]);
+  up.updateWorldMatrix(true,true);
+  aim(up,low,c[0]);aim(low,hand,c[1]);
+  if(th){const axis=c[1],flat=v=>v.addScaledVector(axis,-v.dot(axis)).normalize(),a=flat(wp(th).sub(wp(hand))),d=flat(c[2].clone());
+   turn(low,new THREE.Quaternion().setFromAxisAngle(axis,Math.atan2(a.clone().cross(d).dot(axis),a.dot(d))))}
+  for(const f of ['Index','Middle','Ring','Pinky'])for(let n=1;n<4;n++){const b=bones[side+'Hand'+f+n];if(b)b.rotation.x=base[b.name].x+c[3]}
+ }
+}
+
+function renderFrame(now){
+ const t=now/1000, age=(now-since)/1000, m=calm?0:1;
+ let head=[0,Math.sin(t*.6)*.04*m,0], smile=.1, brow=0, look=0, jaw=0, lA=[1.35,0,.08], rA=[1.35,0,-.08], fore=[.15,0,0];
+ if(state==='listening'){head=[.04+Math.max(0,Math.sin(t*2.4))*.07*m,0,.04];brow=.2}
+ if(state==='thinking'){head=[-.08,.18,.1];look=.7;brow=.4}
+ if(state==='speaking'){if(speakingAudio)jaw=.08+Math.abs(Math.sin(t*9)*Math.sin(t*3.7))*.35;head=[Math.sin(t*3)*.035*m,Math.sin(t*1.3)*.06*m,0]}
+ if(state==='wave'){smile=.7}
+ if(state==='good'){smile=.75;head=[.05+Math.sin(age*7)*.1*m,0,0]}
+ if(state==='partial'){brow=.65;head=[0,.05,.12]}
+ if(state==='weak'){smile=.3;brow=.35;head=[.06,0,-.08]}
+ smile=state==='idle'||state==='listening'?.2:Math.min(smile,.42);brow*=.6;
+ pose('Head',...head);pose('Spine2',Math.sin(t*1.5)*.012*m+(state==='listening'?.08:state==='good'?.05:0));
+ gesture(t);
+ const blink=t%4.2<.13?1:0;
+ face('eyeBlinkLeft',blink,.6);face('eyeBlinkRight',blink,.6);
+ face('mouthSmileLeft',smile);face('mouthSmileRight',smile);face('browInnerUp',brow);
+ face('eyeLookOutRight',0);face('eyeLookUpLeft',look);face('eyeLookUpRight',look);
+ face('jawOpen',jaw,.4);
+ heroTick(t,m,smile,brow);
+ renderer.render(scene,cam);
+}
+
+function setLoopRunning(on) {
+  if (!renderer || animRunning === on) return;
+  animRunning = on;
+  renderer.setAnimationLoop(on ? renderFrame : null);
+}
+
+if (renderer) {
+  setLoopRunning(true);
+  // textures are decoded straight from the file's bytes, so previews that block blob: links still work
+  const loader=new GLTFLoader().register(parser=>{parser.loadImageSource=async i=>{const d=parser.json.images[i],buf=await parser.getDependency('bufferView',d.bufferView);
+   const t=new THREE.Texture(await createImageBitmap(new Blob([buf],{type:d.mimeType||'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.needsUpdate=true;return t};return{name:'inlineImages'}});
+  loader.setMeshoptDecoder(MeshoptDecoder);
+
+  Promise.all([MeshoptDecoder.ready, glbPromise]).then(([, modelBuf]) => {
+    loader.parse(modelBuf,'',g=>{
+     try{
+      scene.add(g.scene);
+      g.scene.traverse(o=>{if(o.isBone){bones[o.name]=o;base[o.name]=o.rotation.clone()}if(o.morphTargetDictionary)faces.push(o);o.frustumCulled=false});
+      g.scene.updateMatrixWorld(true);
+      const h=bones.Head.getWorldPosition(new THREE.Vector3());
+      cam.position.set(0,h.y-.1,2.05);cam.lookAt(0,h.y-.23,0);
+      hero(g.scene,()=>{
+       set('idle','Ready');
+       renderer.render(scene,cam);
+       avatarReady=true;
+       postToParent({type:'ready'});
+       if(!active)setLoopRunning(false);
+      });
+     }catch(err){reportError(err)}
+    },reportError);
+  }).catch(reportError);
+}
+
+window.addEventListener('message', e => {
+  if (!PARENT_ORIGIN || e.origin !== PARENT_ORIGIN || e.source !== window.parent) return;
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'state' && VALID_STATES.has(d.value)) {
+    set(d.value, d.label || '');
+    if (typeof d.talking === 'boolean') speakingAudio = d.talking && d.value === 'speaking';
+  } else if (d.type === 'talk') {
+    setTalk(d.value);
+  } else if (d.type === 'active') {
+    active = !!d.value;
+    if (active) {
+      last = 0;
+      setLoopRunning(true);
+    } else if (avatarReady) {
+      setLoopRunning(false);
+    }
+  } else if (d.type === 'ping') {
+    if (avatarReady) postToParent({ type: 'ready' });
+    else if (avatarFailed) postToParent({ type: 'error', message: lastError });
+  }
+});
+
+window.demo = { set, talk: setTalk, isReady: () => avatarReady };
+</script></body></html>

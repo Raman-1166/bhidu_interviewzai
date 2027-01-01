@@ -61,6 +61,7 @@ class InterviewFlowIntegrationTest {
     private static final AtomicBoolean STUB_FOLLOW_UP = new AtomicBoolean(false);
     private static final AtomicInteger STUB_STATUS = new AtomicInteger(200);
     private static final AtomicInteger GEMINI_CALLS = new AtomicInteger(0);
+    private static volatile String STUB_NEXT_QUESTION = "";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @DynamicPropertySource
@@ -104,9 +105,12 @@ class InterviewFlowIntegrationTest {
                 boolean done = STUB_DONE_FLAG.get();
                 boolean needFu = STUB_FOLLOW_UP.get();
                 String fu = needFu ? "Can you explain your own contribution in more detail?" : "";
+                String nextQ = STUB_NEXT_QUESTION.isEmpty()
+                        ? "Walk me through design choice %d in your project from your resume?".formatted(callNo)
+                        : STUB_NEXT_QUESTION;
                 String inner = """
-                        {"score":7,"reaction":"okay","feedback":"Good clarity","gap":"Add a concrete metric","nextQuestion":"Question %d from resume?","needsFollowUp":%s,"followUpQuestion":"%s","closingMessage":"%s","done":%s}
-                        """.formatted(callNo, needFu, fu, done ? "Thanks for joining today! Your report is on the way." : "", done).trim();
+                        {"score":7,"reaction":"okay","feedback":"Good clarity","gap":"Add a concrete metric","nextQuestion":"%s","needsFollowUp":%s,"followUpQuestion":"%s","closingMessage":"%s","done":%s}
+                        """.formatted(nextQ, needFu, fu, done ? "Thanks for joining today! Your report is on the way." : "", done).trim();
                 responseJson = wrapCandidate(inner);
             } else {
                 String startInner = """
@@ -166,6 +170,7 @@ class InterviewFlowIntegrationTest {
         STUB_DONE_FLAG.set(true);
         STUB_FOLLOW_UP.set(false);
         STUB_STATUS.set(200);
+        STUB_NEXT_QUESTION = "";
         interviewService.clearRateLimits();
         reportRepository.deleteAll();
         turnRepository.deleteAll();
@@ -202,10 +207,11 @@ class InterviewFlowIntegrationTest {
             assertFalse(ansJson.path("done").asBoolean(), "Turn " + i + " must not end early");
             assertFalse(ansJson.path("question").asText().isBlank());
             assertEquals("okay", ansJson.path("reaction").asText());
+            assertEquals("partial", ansJson.path("verdict").asText());
+            assertEquals("Good clarity", ansJson.path("feedback").asText());
             assertFalse(ansJson.has("closingMessage"));
             assertFalse(ansJson.has("review"));
             assertFalse(ansJson.has("score"));
-            assertFalse(ansJson.has("feedback"));
             assertFalse(ansJson.has("gap"));
         }
 
@@ -218,10 +224,11 @@ class InterviewFlowIntegrationTest {
         JsonNode fifthJson = MAPPER.readTree(fifthRes.getBody());
         assertTrue(fifthJson.path("done").asBoolean());
         assertEquals("okay", fifthJson.path("reaction").asText());
+        assertEquals("partial", fifthJson.path("verdict").asText());
+        assertEquals("Good clarity", fifthJson.path("feedback").asText());
         assertEquals("Thanks for joining today! Your report is on the way.", fifthJson.path("closingMessage").asText());
         assertFalse(fifthJson.has("review"));
         assertFalse(fifthJson.has("score"));
-        assertFalse(fifthJson.has("feedback"));
         assertFalse(fifthJson.has("gap"));
         assertFalse(fifthJson.has("question"));
 
@@ -405,6 +412,15 @@ class InterviewFlowIntegrationTest {
         assertEquals("think", InterviewService.reactionForScore(4));
         assertEquals("think", InterviewService.reactionForScore(0));
 
+        assertEquals("good", InterviewService.verdictForAnswer("Detailed answer", 9, true));
+        assertEquals("good", InterviewService.verdictForAnswer("Detailed answer", 8, true));
+        assertEquals("partial", InterviewService.verdictForAnswer("Incomplete answer", 6, true));
+        assertEquals("weak", InterviewService.verdictForAnswer("Wrong answer", 3, true));
+        assertEquals("weak", InterviewService.verdictForAnswer("I don't know", 6, true));
+        assertEquals("weak", InterviewService.verdictForAnswer("no idea", 7, true));
+        assertEquals("weak", InterviewService.verdictForAnswer("(no answer)", 5, true));
+        assertEquals("partial", InterviewService.verdictForAnswer("Some answer", null, false));
+
         Interview iv = new Interview("Skills: Java", "Fresher", "Java Backend", Interview.STATUS_IN_PROGRESS);
         Turn t1 = new Turn(iv, 1, "What is polymorphism in Java?");
         assertTrue(InterviewService.isDuplicateQuestion("what is polymorphism in java", List.of(t1)));
@@ -579,6 +595,39 @@ class InterviewFlowIntegrationTest {
         assertEquals(HttpStatus.OK, fin.getStatusCode());
         JsonNode rep = MAPPER.readTree(fin.getBody());
         assertTrue(rep.path("roundScores").size() >= 4);
+    }
+
+    @Test
+    void projectSlotRejectsGenericTechnicalQuestionAndLabelsFallbackAsTechnicalWithDifficulty() throws Exception {
+        STUB_DONE_FLAG.set(false);
+        STUB_FOLLOW_UP.set(false);
+        STUB_NEXT_QUESTION = "Can you explain the difference between ArrayList and LinkedList in Java?";
+
+        ResponseEntity<String> startRes = postJson(
+                "/api/interviews",
+                new StartRequest(SAMPLE_RESUME, "Fresher", "Java Backend", "", "user-proj-guard-1", "full"),
+                "203.0.113.95");
+        assertEquals(HttpStatus.CREATED, startRes.getStatusCode());
+        long id = MAPPER.readTree(startRes.getBody()).path("id").asLong();
+
+        // Answer Q1 (Introduction) -> Q2 is a Project slot, but model returns ArrayList vs LinkedList.
+        // Server must reject it as a Project question, swap in a bank question, label round=Technical, and return difficulty.
+        JsonNode q2 = MAPPER.readTree(postJson("/api/interviews/" + id + "/answers", new AnswerRequest("I am a Java backend fresher."), "203.0.113.95").getBody());
+        assertEquals("Technical", q2.path("round").asText());
+        assertEquals("easy", q2.path("difficulty").asText());
+        assertFalse(q2.path("currentTopic").asText().equalsIgnoreCase("Projects"));
+
+        // Answer Q2 -> finish and confirm it is scored under Technical, NOT Project!
+        postJson("/api/interviews/" + id + "/answers", new AnswerRequest("Strings are immutable for security and hashing."), "203.0.113.95");
+        JsonNode rep = MAPPER.readTree(restTemplate.postForEntity("/api/interviews/" + id + "/finish", null, String.class).getBody());
+        boolean hasTechnical = false;
+        boolean hasProject = false;
+        for (JsonNode rs : rep.path("roundScores")) {
+            if ("Technical".equalsIgnoreCase(rs.path("round").asText())) hasTechnical = true;
+            if ("Project".equalsIgnoreCase(rs.path("round").asText())) hasProject = true;
+        }
+        assertTrue(hasTechnical, "Fallback question must be scored under Technical");
+        assertFalse(hasProject, "Rejected generic technical question must NOT be scored under Project");
     }
 
     private ResponseEntity<String> postJson(String path, Object payload, String clientIp) {
