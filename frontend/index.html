@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bhidu — AI Mock Interviewer</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="description" content="Bhidu AI Interviewer: add your resume, check camera and microphone, answer spoken questions aloud, and get a detailed scored report.">
+<meta name="description" content="Bhidu AI Interviewer: add your resume, check your microphone, answer spoken questions aloud, and get a detailed scored report.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f7f8;--card:#fff;--ink:#17191c;--mut:#5f6670;--line:#dfe2e6;--acc:#1f3a5f;--on:#fff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -12,7 +12,6 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
-header ol{display:flex;gap:20px;margin:0;padding:0 0 0 18px;color:var(--mut);font-size:13px}li.on{color:var(--ink);font-weight:600}
 main{max-width:880px;margin:auto;padding:28px 16px}
 h1{font-size:1.4rem;font-weight:600;margin:0 0 4px}h2{font-size:1.1rem;font-weight:500;margin:18px 0 8px}p{color:var(--mut);margin:6px 0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;margin-top:14px}
@@ -26,7 +25,6 @@ button:active:not(:disabled){transform:scale(.98);box-shadow:none}
 button.alt{background:transparent;color:var(--acc);border-color:var(--line)}button.alt:hover:not(:disabled){border-color:var(--acc);box-shadow:none}button:disabled{opacity:.4;cursor:default}
 .tile{position:relative;aspect-ratio:4/3;background:#1b1e23;border-radius:6px;overflow:hidden;display:grid;place-items:center;color:#e9ebee;border:2px solid transparent;transition:border-color .25s ease,box-shadow .25s ease}
 .tile span{position:absolute;left:10px;bottom:8px;font-size:12px;background:#000a;padding:2px 8px;border-radius:3px;z-index:1}
-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .wave{display:flex;gap:5px;align-items:center;height:48px}.wave i{width:4px;height:8px;background:#a9c1e2;border-radius:2px}
 .talk .wave i{animation:w .7s ease-in-out infinite alternate}.wave i:nth-child(2n){animation-delay:.2s}.wave i:nth-child(3n){animation-delay:.4s}
 @keyframes w{to{height:44px}}
@@ -40,6 +38,7 @@ main>section:not([hidden]){animation:stepIn .38s cubic-bezier(.22,1,.36,1) both}
 .demo:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.22)}
 .hero-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;margin-bottom:12px}.demo .wave{justify-content:center;height:36px;margin-bottom:8px}.demo p{color:#e9ebee;margin:0;font-size:.95rem}.demo small{color:#9aa2ad}
 .bot-tile{background:#1b1e23}
+.bot-solo{max-width:480px;margin:0 auto}
 .bot-tile.talk{border-color:var(--acc);animation:speakRing 1.8s ease-in-out infinite}
 .bot-tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .bot-tile.avatar-on iframe{opacity:1;pointer-events:auto}
@@ -90,7 +89,7 @@ progress{width:100%;height:4px;accent-color:var(--acc)}
 .band{border-top:1px solid var(--line);padding:20px 0 24px}
 header b{cursor:pointer}
 </style></head><body>
-<header><b id="brandHome" role="button" tabindex="0" title="Back to home">Bhidu</b><ol id="steps" hidden><li class="on">Resume</li><li>Device check</li><li>Interview</li><li>Report</li></ol></header>
+<header><b id="brandHome" role="button" tabindex="0" title="Back to home">Bhidu</b></header>
 <main>
 <section id="land">
 <div class="hero" id="hero3d">
@@ -100,44 +99,38 @@ header b{cursor:pointer}
 </div>
 <div class="band reveal"><h2>How it works</h2>
 <ol class="how"><li><b>Add your resume</b><p>Upload a PDF or TXT, or paste your text.</p></li>
-<li><b>Check your devices</b><p>Test camera, mic and screen share.</p></li>
+<li><b>Check your devices</b><p>Pick your domain, allow mic and test audio.</p></li>
 <li><b>Answer aloud</b><p>5–15 resume-based questions with live reactions.</p></li>
 <li><b>Read your report</b><p>Scores, feedback and better answers at the end.</p></li></ol></div>
 <div class="band reveal"><h2>What your report shows</h2>
 <p>Overall, technical, communication and relevance scores out of 100. For every question you get a score out of 10, feedback and a suggested answer, plus your strengths, gaps, improvements and next steps.</p></div>
 <div class="band reveal"><h2>Before you start</h2>
-<p>You need a camera, a microphone and a quiet place. Your resume text and answers are sent through the Bhidu backend to Google Gemini to create the questions and report, so remove your phone number and address.</p>
+<p>You need a microphone and a quiet place. Your resume text and answers are sent through the Bhidu backend to Google Gemini to create the questions and report, so remove your phone number and address.</p>
 <button class="go">Start mock interview</button></div>
 </section>
-<section id="pick" hidden>
-<div class="row"><button class="alt" id="backHome" style="margin:0">← Back to home</button></div>
-<h1>Add your resume</h1><p>Your interview questions will be based on your resume.</p>
-<div class="panel"><label for="file">Resume (PDF or TXT)</label><input id="file" type="file" accept=".pdf,.txt">
-<label for="resume">Or paste your resume text (you may remove your phone number and address)</label><textarea id="resume" rows="6"></textarea>
-<p id="found" role="status"></p><button id="go" hidden>Continue</button></div>
-</section>
 <section id="setup" hidden>
-<div class="row"><button class="alt" id="change" style="margin:0">Change resume</button></div>
-<h1>Prepare for your interview</h1><p>Choose a quiet place. Bhidu will ask questions based on your resume, and you will answer aloud.</p>
+<div class="row"><button class="alt" id="backHome" style="margin:0">← Back to home</button></div>
+<h1>Prepare for your interview</h1><p>Add your resume, choose your experience and domain, allow your microphone, and answer aloud.</p>
+<div class="panel">
+<label for="file">Resume (PDF or TXT)</label><input id="file" type="file" accept=".pdf,.txt">
+<label for="resume">Or paste your resume text (you may remove your phone number and address)</label><textarea id="resume" rows="5"></textarea>
+<p id="found" class="hint" role="status"></p>
 <div class="grid">
-<div class="panel">
-<div class="grid"><div><label for="level">Experience</label><select id="level"><option>Fresher</option><option value="1 year">1 year</option><option value="2 years">2 years</option><option value="3 years">3 years</option><option value="4 years">4 years</option><option value="5 years">5 years</option><option value="6 years">6 years</option><option value="7 years">7 years</option><option value="8 years">8 years</option><option value="9 years">9 years</option><option value="10 years">10 years</option></select></div></div>
-<p id="aiStatus" class="hint" role="status">Connecting to Bhidu...</p>
+<div><label for="level">Experience</label><select id="level"><option>Fresher</option><option value="1 year">1 year</option><option value="2 years">2 years</option><option value="3 years">3 years</option><option value="4 years">4 years</option><option value="5 years">5 years</option><option value="6 years">6 years</option><option value="7 years">7 years</option><option value="8 years">8 years</option><option value="9 years">9 years</option><option value="10 years">10 years</option></select></div>
+<div><label for="domain">Domain</label><select id="domain"><option value="">Auto-detect from resume</option><option>Java Backend</option><option>Python Backend</option><option>Frontend Developer</option><option>Full Stack Developer</option><option>Data Analyst</option><option>Data Scientist / ML</option><option>DevOps / Cloud</option><option>Mobile / Android</option><option>QA / Testing</option><option>UI/UX Designer</option><option>Cybersecurity</option><option>Product Management</option><option>HR / General</option></select></div>
 </div>
-<div class="panel">
-<div class="tile" id="home"><div id="off">Camera is off</div><video id="cam" autoplay muted playsinline hidden></video></div>
-<button id="perm">Allow camera and microphone</button>
+<div>
+<button id="perm" class="alt">Allow microphone</button>
 <button class="alt" id="test" disabled>Test audio</button>
-<button class="alt" id="share">Share entire screen</button>
-<p id="msg" role="status">The page may reload after you grant access. If it does, select the button again.</p>
-</div></div>
+</div>
+<p id="msg" role="status">Allow your microphone to test audio and start the interview.</p>
+<p id="aiStatus" class="hint" role="status">Connecting to Bhidu...</p>
 <button id="start" disabled>Start interview</button>
+</div>
 </section>
 <section id="quiz" hidden>
 <div class="row quiz-top"><div class="quiz-meta"><b id="count"></b><span id="domainTag" class="hint" hidden></span></div><div class="quiz-meta"><b id="time"></b><button type="button" class="alt exit-btn" id="exitQuiz">Exit interview</button></div></div>
-<div class="grid">
-<div class="tile bot-tile" id="bot"><iframe id="avatarFrame" data-src="/bhidu-avatar.html?embed=1" title="Bhidu 3D avatar"></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
-<div class="tile" id="you"><span>You</span></div></div>
+<div class="tile bot-tile bot-solo" id="bot"><iframe id="avatarFrame" data-src="/bhidu-avatar.html?embed=1" title="Bhidu 3D avatar"></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
 <p id="warn" role="alert"></p>
 <p id="q" class="one-line" role="status" aria-live="polite"></p>
 </section>
@@ -153,7 +146,7 @@ if(window.pdfjsLib){
 }
 const $=id=>document.getElementById(id);
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false;
+let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false,micReady=false;
 const avatarFrame=$("avatarFrame");
 function showAvatarFallback(){
  avatarReady=false;avatarFailed=true;
@@ -216,18 +209,17 @@ if(avatarFrame){
  avatarFrame.onerror=showAvatarFallback;
 }
 function show(id){
- $("land").hidden=true;$("steps").hidden=false;
- ["pick","setup","quiz","result"].forEach((s,i)=>{$(s).hidden=s!==id;$("steps").children[i].className=s===id?"on":""});
+ $("land").hidden=true;
+ ["setup","quiz","result"].forEach(s=>{$(s).hidden=s!==id});
  if(id==="quiz")ensureAvatarLoaded();
  scrollTo(0,0);
 }
 function showHome(){
- $("land").hidden=false;$("steps").hidden=true;
- ["pick","setup","quiz","result"].forEach(s=>{$(s).hidden=true});
- Array.from($("steps").children).forEach((el,i)=>{el.className=i===0?"on":""});
+ $("land").hidden=false;
+ ["setup","quiz","result"].forEach(s=>{$(s).hidden=true});
  scrollTo(0,0);
 }
-const KEY="bhidu-resume",F=["resume","level"];
+const KEY="bhidu-resume",F=["resume","level","domain"];
 try{localStorage.removeItem("mock-gemini-key")}catch(e){}
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)F.forEach(f=>{if(s[f])$(f).value=s[f]})}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(F.map(f=>[f,$(f).value]))))}catch(e){}};
@@ -291,11 +283,12 @@ function parts(text){
 }
 function auto(){
  const t=$("resume").value.trim(),f=Object.keys(parts(t));
- $("go").hidden=t.length<80;
  $("found").textContent=t.length<80?"":(f.length?"Sections found: "+f.join(", ")+".":"Resume added.");
  keep();
 }
 $("resume").oninput=auto;
+$("level").onchange=keep;
+$("domain").onchange=keep;
 $("file").onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
@@ -333,35 +326,34 @@ function listen(onText){
   try{rec.start()}catch(e){typing()}
  };go();
 }
+function bindMicTrack(s){
+ const a=s?.getAudioTracks?.()[0];
+ if(!a)return false;
+ micReady=a.readyState==="live";
+ $("test").disabled=$("start").disabled=!micReady;
+ a.onended=()=>{micReady=false;$("test").disabled=$("start").disabled=true;if(!$("setup").hidden)$("msg").textContent="Microphone disconnected. Please allow your microphone again."};
+ return micReady;
+}
 $("perm").onclick=async()=>{
  keep();
+ stream&&stream.getTracks().forEach(t=>t.stop());stream=null;micReady=false;$("test").disabled=$("start").disabled=true;
  try{
-  stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  $("cam").srcObject=stream;$("cam").hidden=false;$("off").hidden=true;$("test").disabled=false;
-  $("msg").textContent="Access granted. Please test your audio.";
- }catch(e){typing()}
-};
-let shared;
-const canShare=!!navigator.mediaDevices?.getDisplayMedia&&(document.featurePolicy?.allowsFeature("display-capture")??true);
-$("share").onclick=async()=>{
- keep();
- if(!canShare){$("msg").textContent="Screen sharing is unavailable here. The interview will continue without it.";return}
- try{
-  const s=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},monitorTypeSurfaces:"include"});
-  const t=s.getVideoTracks()[0],kind=t.getSettings().displaySurface;
-  if(kind&&kind!=="monitor"){t.stop();$("msg").textContent="Please select “Entire screen” instead of a tab or window.";return}
-  shared?.getTracks().forEach(x=>x.stop());shared=s;
-  t.onended=()=>{shared=null;if(!$("quiz").hidden)$("warn").textContent="Screen sharing has stopped."};
-  $("msg").textContent="Your entire screen is being shared.";
- }catch(e){$("msg").textContent="Screen sharing did not start. Please try again and select “Entire screen”."}
+  const s=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream=s;
+  if(!bindMicTrack(stream))throw new Error("No audio track");
+  $("msg").textContent="Microphone access granted. You can test your audio or start the interview.";
+ }catch(err){
+  stream&&stream.getTracks().forEach(t=>t.stop());stream=null;micReady=false;
+  $("test").disabled=$("start").disabled=true;
+  $("msg").textContent="Microphone access is required to start the interview. Please allow your microphone and try again.";
+ }
 };
 $("test").onclick=()=>{
  keep();stopMic();$("msg").textContent="Bhidu is speaking. Please keep your speakers on.";
- say("Hello, can you hear me? Please say yes.",()=>{
+ say("Hello, can you hear me? Please say, start for job.",()=>{
   if($("setup").hidden)return;
-  $("start").disabled=false;
-  $("msg").textContent="Please say “yes”. If nothing appears here, check your microphone before you start.";
-  listen(t=>{$("msg").textContent='We heard: “'+t+'”. Your microphone is working. If you heard Bhidu, you may proceed.';$("start").disabled=false});
+  $("msg").textContent="Please say “start for job”. If nothing appears here, check your microphone before you start.";
+  listen(t=>{$("msg").textContent='We heard: “'+t+'”. Your microphone is working. If you heard Bhidu, you may start the interview.';});
  });
 };
 function record(){
@@ -410,7 +402,7 @@ async function startInterview(){
   const res=await fetch("/api/interviews",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({resumeText:resumeDraft,experience:$("level").value})
+   body:JSON.stringify({resumeText:resumeDraft,experience:$("level").value,domain:$("domain").value})
   });
   const data=await res.json().catch(()=>({}));
   if(id!==run)return;
@@ -436,7 +428,12 @@ async function startInterview(){
 $("start").onclick=async()=>{
  const res=$("resume").value.trim();
  if(res.length<80){$("msg").textContent="Please upload or paste your resume first.";return}
- if(canShare&&!shared){$("msg").textContent="Please share your entire screen first.";return}
+ const a=stream?.getAudioTracks?.()[0];
+ if(!micReady||!a||a.readyState!=="live"){
+  micReady=false;$("test").disabled=$("start").disabled=true;
+  $("msg").textContent="Microphone access is required to start the interview. Please allow your microphone first.";
+  return;
+ }
  $("start").disabled=true;$("msg").textContent="Checking connection to Bhidu...";
  const st=await checkBackend(true);
  $("start").disabled=false;
@@ -444,7 +441,7 @@ $("start").onclick=async()=>{
  $("warn").textContent="";stopMic();
  resumeDraft=res;interviewId=null;currentQuestion="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;retryCount=0;
  try{localStorage.removeItem(KEY)}catch(e){}
- $("you").prepend($("cam"));run++;n=1;show("quiz");
+ run++;n=1;show("quiz");
  startInterview();
 };
 async function submitAnswer(){
@@ -484,7 +481,7 @@ async function submitAnswer(){
  }
 }
 function add(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-function release(keepSpeech=false){clearInterval(timer);clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;stopMic();if(!keepSpeech){bhiduTalk(false);try{speechSynthesis.cancel()}catch(e){}}stream&&stream.getTracks().forEach(t=>t.stop());stream=null;shared?.getTracks().forEach(t=>t.stop());shared=null}
+function release(keepSpeech=false){clearInterval(timer);clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;stopMic();if(!keepSpeech){bhiduTalk(false);try{speechSynthesis.cancel()}catch(e){}}stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
 function addListPanel(title,items,parent,ordered=false){
  const c=add("div","",parent);c.className="panel";
  const h=add("h2",title,c);h.style.marginTop="0";
@@ -545,16 +542,15 @@ async function finish(closingLine=""){
  }
 }
 function resetToHome(){
- run++;interviewId=null;currentQuestion="";resumeDraft="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;retryCount=0;n=0;busy=false;
+ run++;interviewId=null;currentQuestion="";resumeDraft="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;retryCount=0;n=0;busy=false;micReady=false;
  pendingMood=null;pendingTalk=false;
  release(false);
  if(avatarReady){try{avatarFrame.contentWindow?.bhiduReact?.("idle")}catch(e){}}
  $("closingBox").hidden=true;$("closingText").textContent="";
  $("domainTag").hidden=true;$("domainTag").textContent="";
- $("home").append($("cam"));$("cam").hidden=true;$("off").hidden=false;
  $("test").disabled=$("start").disabled=true;
  typed=false;
- $("msg").textContent="The page may reload after you grant access. If it does, select the button again.";
+ $("msg").textContent="Allow your microphone to test audio and start the interview.";
  showHome();
 }
 $("exitQuiz").onclick=()=>{
@@ -572,9 +568,7 @@ $("backHome").onclick=resetToHome;
 const handleBrandHome=()=>{if(!$("quiz").hidden&&!confirm("Leave this interview and return to the home screen?"))return;resetToHome()};
 $("brandHome").onclick=handleBrandHome;
 $("brandHome").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();handleBrandHome()}};
-document.querySelectorAll(".go").forEach(b=>b.onclick=()=>show("pick"));
-$("change").onclick=()=>{stopMic();try{speechSynthesis.cancel()}catch(e){}show("pick")};
-$("go").onclick=()=>show("setup");
+document.querySelectorAll(".go").forEach(b=>b.onclick=()=>show("setup"));
 const reveals=document.querySelectorAll(".reveal");
 if("IntersectionObserver" in window){
  const io=new IntersectionObserver(entries=>{

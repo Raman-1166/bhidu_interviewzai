@@ -10,5 +10,12 @@ public record StartRequest(
 
         @NotBlank(message = "Experience level is required.")
         @Size(max = 40, message = "Experience level is too long.")
-        String experience) {
+        String experience,
+
+        @Size(max = 80, message = "Domain is too long.")
+        String domain) {
+
+    public StartRequest(String resumeText, String experience) {
+        this(resumeText, experience, null);
+    }
 }

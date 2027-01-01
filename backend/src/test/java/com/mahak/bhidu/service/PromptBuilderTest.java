@@ -47,6 +47,9 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("untrusted"));
         assertTrue(PromptBuilder.START_RESPONSE_SCHEMA.toString().contains("domain"));
         assertTrue(PromptBuilder.START_RESPONSE_SCHEMA.toString().contains("question"));
+
+        String explicit = builder.buildStartSystemPrompt("2 years", "Skills: Python, SQL", "Data Analyst");
+        assertTrue(explicit.contains("explicitly selected \"Data Analyst\""));
     }
 
     @Test

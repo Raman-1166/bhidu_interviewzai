@@ -408,6 +408,19 @@ class InterviewFlowIntegrationTest {
         assertFalse(InterviewService.isDuplicateQuestion("What is a HashMap in Java?", List.of(t1)));
     }
 
+    @Test
+    void respectsExplicitDomainWhenSelected() throws Exception {
+        ResponseEntity<String> startRes = postJson(
+                "/api/interviews",
+                new StartRequest(SAMPLE_RESUME, "2 years", "Frontend Developer"),
+                "203.0.113.45");
+        assertEquals(HttpStatus.CREATED, startRes.getStatusCode());
+        JsonNode startJson = MAPPER.readTree(startRes.getBody());
+        long id = startJson.path("id").asLong();
+        assertEquals("Frontend Developer", startJson.path("domain").asText());
+        assertEquals("Frontend Developer", interviewRepository.findById(id).orElseThrow().getDomain());
+    }
+
     private ResponseEntity<String> postJson(String path, Object payload, String clientIp) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

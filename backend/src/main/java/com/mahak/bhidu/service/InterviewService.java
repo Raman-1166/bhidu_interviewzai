@@ -77,14 +77,17 @@ public class InterviewService {
 
         String resumeText = request.resumeText().trim();
         String experience = normalizeExperience(request.experience());
+        String selectedDomain = truncate(request.domain() == null ? "" : request.domain().trim(), 80);
 
         // Call Gemini outside the DB transaction so no JDBC connection sits idle waiting on HTTP.
         JsonNode startJson = geminiClient.generateJson(
-                promptBuilder.buildStartSystemPrompt(experience, resumeText),
+                promptBuilder.buildStartSystemPrompt(experience, resumeText, selectedDomain),
                 promptBuilder.buildStartMessages(),
                 PromptBuilder.START_RESPONSE_SCHEMA);
 
-        String domain = truncate(startJson.path("domain").asText("").trim(), 80);
+        String domain = !selectedDomain.isEmpty()
+                ? selectedDomain
+                : truncate(startJson.path("domain").asText("").trim(), 80);
         if (domain.isEmpty()) {
             domain = "General Software";
         }
