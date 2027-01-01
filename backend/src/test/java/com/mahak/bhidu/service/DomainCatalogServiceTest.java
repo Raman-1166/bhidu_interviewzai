@@ -33,7 +33,7 @@ class DomainCatalogServiceTest {
                 "Docker", "Git", "Testing"
         );
         assertEquals(expectedTopics, bank.topicNames());
-        assertEquals(86, bank.totalQuestions());
+        assertEquals(128, bank.totalQuestions());
 
         Set<String> ids = new HashSet<>();
         for (DomainCatalogService.TopicBank topic : bank.topics()) {
@@ -56,12 +56,7 @@ class DomainCatalogServiceTest {
         }
 
         Set<String> globalIds = new HashSet<>();
-        for (DomainCatalogService.TopicBank t : catalog.findBank("Java Backend").orElseThrow().topics()) {
-            for (DomainCatalogService.BankQuestion q : t.questions()) {
-                assertTrue(globalIds.add(q.id()), "Duplicate global id: " + q.id());
-            }
-        }
-        for (String domain : List.of("Frontend", "Python", "Data Analyst", "AI/ML")) {
+        for (String domain : List.of("Java Backend", "Frontend", "Python", "Data Analyst", "AI/ML")) {
             DomainCatalogService.DomainBank bank = catalog.findBank(domain).orElseThrow();
             Set<String> domainTexts = new HashSet<>();
             for (DomainCatalogService.TopicBank topic : bank.topics()) {

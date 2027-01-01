@@ -28,7 +28,9 @@
         { "id": "jb-core-2", "difficulty": "easy", "text": "What is the difference between == and the equals() method in Java?" },
         { "id": "jb-core-5", "difficulty": "easy", "tags": ["common"], "text": "Why are Strings immutable?" },
         { "id": "jb-core-3", "difficulty": "medium", "text": "Why should you override both equals() and hashCode() together?" },
-        { "id": "jb-core-4", "difficulty": "hard", "text": "How would you design a truly immutable class in Java when it holds mutable fields?" }
+        { "id": "jb-core-6", "difficulty": "medium", "text": "What is the difference between final, finally, and finalize in Java?" },
+        { "id": "jb-core-4", "difficulty": "hard", "text": "How would you design a truly immutable class in Java when it holds mutable fields?" },
+        { "id": "jb-core-7", "difficulty": "hard", "text": "How does Java pass-by-value behave with object references, and when does string interning help or hurt memory?" }
       ]
     },
     {
@@ -38,7 +40,9 @@
         { "id": "jb-oop-1", "difficulty": "easy", "tags": ["common"], "text": "What is the difference between an abstract class and an interface in Java?" },
         { "id": "jb-oop-2", "difficulty": "easy", "text": "What is the difference between method overloading and method overriding?" },
         { "id": "jb-oop-3", "difficulty": "medium", "text": "When should you prefer composition over inheritance in your design?" },
-        { "id": "jb-oop-4", "difficulty": "hard", "text": "Explain SOLID principles and how one of them helped you refactor real code." }
+        { "id": "jb-oop-5", "difficulty": "medium", "text": "How do default and static methods in Java interfaces work, and how do you resolve diamond conflicts?" },
+        { "id": "jb-oop-4", "difficulty": "hard", "text": "Explain SOLID principles and how one of them helped you refactor real code." },
+        { "id": "jb-oop-6", "difficulty": "hard", "text": "How do you apply the Liskov Substitution Principle safely when designing class hierarchies in a backend service?" }
       ]
     },
     {
@@ -46,9 +50,11 @@
       "keywords": ["collections", "hashmap", "arraylist", "linkedlist", "hashset", "concurrenthashmap", "comparable"],
       "questions": [
         { "id": "jb-col-1", "difficulty": "easy", "text": "What is the difference between ArrayList and LinkedList, and when do you pick each?" },
+        { "id": "jb-col-5", "difficulty": "easy", "text": "What is the difference between HashSet and TreeSet in Java?" },
         { "id": "jb-col-2", "difficulty": "medium", "tags": ["common"], "text": "How does HashMap work internally in Java, including collision handling?" },
         { "id": "jb-col-3", "difficulty": "medium", "text": "What is the difference between Comparable and Comparator?" },
-        { "id": "jb-col-4", "difficulty": "hard", "text": "How does ConcurrentHashMap achieve thread safety better than a synchronized Map?" }
+        { "id": "jb-col-4", "difficulty": "hard", "text": "How does ConcurrentHashMap achieve thread safety better than a synchronized Map?" },
+        { "id": "jb-col-6", "difficulty": "hard", "text": "What is the difference between fail-fast and fail-safe iterators, and why does mutating a HashMap key break lookups?" }
       ]
     },
     {
@@ -58,7 +64,9 @@
         { "id": "jb-exc-1", "difficulty": "easy", "text": "What is the difference between checked and unchecked exceptions in Java?" },
         { "id": "jb-exc-2", "difficulty": "easy", "text": "How does try-with-resources work, and what interface must a resource implement?" },
         { "id": "jb-exc-3", "difficulty": "medium", "text": "When would you create a custom exception, and what details should it carry?" },
-        { "id": "jb-exc-4", "difficulty": "hard", "text": "How do you avoid swallowing exceptions or leaking stack traces in production APIs?" }
+        { "id": "jb-exc-5", "difficulty": "medium", "text": "What happens if both the try block and the finally block throw an exception, and how does try-with-resources handle suppressed exceptions?" },
+        { "id": "jb-exc-4", "difficulty": "hard", "text": "How do you avoid swallowing exceptions or leaking stack traces in production APIs?" },
+        { "id": "jb-exc-6", "difficulty": "hard", "text": "What is the performance cost of creating exceptions, and when should you avoid using exceptions for normal control flow?" }
       ]
     },
     {
@@ -66,9 +74,11 @@
       "keywords": ["thread", "multithreading", "concurrency", "executor", "volatile", "synchronized", "completablefuture"],
       "questions": [
         { "id": "jb-thr-1", "difficulty": "easy", "text": "What is the difference between a thread and a process?" },
+        { "id": "jb-thr-5", "difficulty": "easy", "text": "What is the difference between Runnable and Callable in Java?" },
         { "id": "jb-thr-2", "difficulty": "medium", "text": "What does the volatile keyword guarantee, and when is it not enough?" },
         { "id": "jb-thr-3", "difficulty": "medium", "text": "Why do we use ExecutorService instead of creating raw Thread objects?" },
-        { "id": "jb-thr-4", "difficulty": "hard", "text": "How do you detect and prevent deadlocks in a concurrent Java service?" }
+        { "id": "jb-thr-4", "difficulty": "hard", "text": "How do you detect and prevent deadlocks in a concurrent Java service?" },
+        { "id": "jb-thr-6", "difficulty": "hard", "text": "How do CompletableFuture pipelines and Java 21 virtual threads change how you handle I/O-heavy backend workloads?" }
       ]
     },
     {
@@ -76,9 +86,11 @@
       "keywords": ["java 8", "java 17", "java 21", "stream", "lambda", "optional", "record", "sealed"],
       "questions": [
         { "id": "jb-j8-1", "difficulty": "easy", "text": "What is the difference between map() and flatMap() in Java Streams?" },
+        { "id": "jb-j8-5", "difficulty": "easy", "text": "What is a functional interface, and give two built-in examples from java.util.function?" },
         { "id": "jb-j8-2", "difficulty": "medium", "text": "How do you use Optional properly, and what common mistakes should you avoid?" },
         { "id": "jb-j8-3", "difficulty": "medium", "text": "When are Java records a good fit, and what are their limitations?" },
-        { "id": "jb-j8-4", "difficulty": "hard", "text": "When can a parallel stream actually hurt performance in a backend application?" }
+        { "id": "jb-j8-4", "difficulty": "hard", "text": "When can a parallel stream actually hurt performance in a backend application?" },
+        { "id": "jb-j8-6", "difficulty": "hard", "text": "How do sealed classes and pattern matching for switch help model strict domain states safely?" }
       ]
     },
     {
@@ -86,9 +98,11 @@
       "keywords": ["jvm", "jdk", "jre", "heap", "stack", "garbage collection", "gc", "classloader", "oom"],
       "questions": [
         { "id": "jb-jvm-1", "difficulty": "easy", "text": "What is the difference between JDK, JRE, and JVM?" },
+        { "id": "jb-jvm-5", "difficulty": "easy", "text": "What happens to Java source code from javac compilation to bytecode execution on the JVM?" },
         { "id": "jb-jvm-2", "difficulty": "medium", "text": "What is stored in heap memory versus stack memory in the JVM?" },
         { "id": "jb-jvm-3", "difficulty": "medium", "text": "How does garbage collection decide which objects can be reclaimed?" },
-        { "id": "jb-jvm-4", "difficulty": "hard", "text": "How would you investigate an OutOfMemoryError in a running Java service?" }
+        { "id": "jb-jvm-4", "difficulty": "hard", "text": "How would you investigate an OutOfMemoryError in a running Java service?" },
+        { "id": "jb-jvm-6", "difficulty": "hard", "text": "How do G1GC and ZGC differ, and which JVM flags would you check for high GC pause times?" }
       ]
     },
     {
@@ -96,9 +110,11 @@
       "keywords": ["jdbc", "preparedstatement", "statement", "connection pool", "hikari", "resultset"],
       "questions": [
         { "id": "jb-jdbc-1", "difficulty": "easy", "text": "Why should you use PreparedStatement instead of Statement in JDBC?" },
+        { "id": "jb-jdbc-5", "difficulty": "easy", "text": "Why must you close Connection, Statement, and ResultSet objects after executing a JDBC query?" },
         { "id": "jb-jdbc-2", "difficulty": "medium", "text": "How do you handle transactions manually using JDBC Connection?" },
         { "id": "jb-jdbc-3", "difficulty": "medium", "text": "What problem does a connection pool like HikariCP solve?" },
-        { "id": "jb-jdbc-4", "difficulty": "hard", "text": "How would you batch insert a large dataset efficiently using JDBC?" }
+        { "id": "jb-jdbc-4", "difficulty": "hard", "text": "How would you batch insert a large dataset efficiently using JDBC?" },
+        { "id": "jb-jdbc-6", "difficulty": "hard", "text": "How do you size a HikariCP connection pool and diagnose connection leak warnings under traffic spikes?" }
       ]
     },
     {
@@ -106,9 +122,11 @@
       "keywords": ["sql", "mysql", "join", "index", "transaction", "acid", "normalization", "explain"],
       "questions": [
         { "id": "jb-sql-1", "difficulty": "easy", "text": "What is the difference between INNER JOIN and LEFT JOIN?" },
+        { "id": "jb-sql-5", "difficulty": "easy", "text": "What is the difference between a primary key, a unique key, and a foreign key?" },
         { "id": "jb-sql-2", "difficulty": "medium", "text": "How do database indexes speed up reads, and what trade-offs do they have?" },
         { "id": "jb-sql-3", "difficulty": "medium", "text": "What are the ACID properties of a database transaction?" },
-        { "id": "jb-sql-4", "difficulty": "hard", "text": "How would you debug and optimize a slow SQL query in MySQL?" }
+        { "id": "jb-sql-4", "difficulty": "hard", "text": "How would you debug and optimize a slow SQL query in MySQL?" },
+        { "id": "jb-sql-6", "difficulty": "hard", "text": "How do transaction isolation levels in MySQL InnoDB prevent or allow dirty reads, non-repeatable reads, and phantom reads?" }
       ]
     },
     {
@@ -118,7 +136,9 @@
         { "id": "jb-sc-1", "difficulty": "easy", "tags": ["common"], "text": "What is Inversion of Control and Dependency Injection in Spring?" },
         { "id": "jb-sc-2", "difficulty": "easy", "text": "Why is constructor injection preferred over field injection?" },
         { "id": "jb-sc-3", "difficulty": "medium", "text": "What are the main Spring bean scopes, and which one is the default?" },
-        { "id": "jb-sc-4", "difficulty": "hard", "text": "How does Spring AOP work under the hood, and what is a self-invocation pitfall?" }
+        { "id": "jb-sc-5", "difficulty": "medium", "text": "Explain the main stages of the Spring bean lifecycle from instantiation to destruction." },
+        { "id": "jb-sc-4", "difficulty": "hard", "text": "How does Spring AOP work under the hood, and what is a self-invocation pitfall?" },
+        { "id": "jb-sc-6", "difficulty": "hard", "text": "Why do circular dependencies happen in Spring constructor injection, and how should you fix the design cleanly?" }
       ]
     },
     {
@@ -126,9 +146,11 @@
       "keywords": ["spring boot", "autoconfigure", "starter", "actuator", "application.properties", "profile"],
       "questions": [
         { "id": "jb-sb-1", "difficulty": "easy", "text": "What does the @SpringBootApplication annotation combine?" },
+        { "id": "jb-sb-5", "difficulty": "easy", "text": "How do Spring Boot starters simplify dependency management compared to plain Spring?" },
         { "id": "jb-sb-2", "difficulty": "medium", "text": "How does Spring Boot auto-configuration decide which beans to create?" },
         { "id": "jb-sb-3", "difficulty": "medium", "text": "How do Spring profiles help manage dev, test, and production configs?" },
-        { "id": "jb-sb-4", "difficulty": "hard", "text": "How do you diagnose slow startup or conflicting auto-configurations in Spring Boot?" }
+        { "id": "jb-sb-4", "difficulty": "hard", "text": "How do you diagnose slow startup or conflicting auto-configurations in Spring Boot?" },
+        { "id": "jb-sb-6", "difficulty": "hard", "text": "How do you expose safe Actuator health, readiness, and liveness probes in production without leaking internal details?" }
       ]
     },
     {
@@ -136,9 +158,11 @@
       "keywords": ["spring mvc", "dispatcherservlet", "controller", "restcontroller", "interceptor", "filter", "controlleradvice"],
       "questions": [
         { "id": "jb-mvc-1", "difficulty": "easy", "text": "What is the difference between @Controller and @RestController?" },
+        { "id": "jb-mvc-5", "difficulty": "easy", "text": "What is the difference between @RequestParam, @PathVariable, and @RequestBody?" },
         { "id": "jb-mvc-2", "difficulty": "medium", "text": "Walk through the lifecycle of an HTTP request in Spring MVC's DispatcherServlet." },
         { "id": "jb-mvc-3", "difficulty": "medium", "text": "How do @RestControllerAdvice and @ExceptionHandler centralize error handling?" },
-        { "id": "jb-mvc-4", "difficulty": "hard", "text": "What is the difference between a Servlet Filter and a Spring HandlerInterceptor?" }
+        { "id": "jb-mvc-4", "difficulty": "hard", "text": "What is the difference between a Servlet Filter and a Spring HandlerInterceptor?" },
+        { "id": "jb-mvc-6", "difficulty": "hard", "text": "How do content negotiation and custom HttpMessageConverters handle JSON, binary, or streaming responses safely?" }
       ]
     },
     {
@@ -146,10 +170,12 @@
       "keywords": ["spring data", "jpa", "jparepository", "pageable", "transactional", "jpql", "projection"],
       "questions": [
         { "id": "jb-jpa-1", "difficulty": "easy", "text": "What is the difference between CrudRepository and JpaRepository?" },
+        { "id": "jb-jpa-6", "difficulty": "easy", "text": "What is the difference between save() and saveAndFlush() in Spring Data JPA?" },
         { "id": "jb-jpa-2", "difficulty": "medium", "text": "How do derived query methods differ from custom @Query JPQL queries?" },
         { "id": "jb-jpa-3", "difficulty": "medium", "text": "How do you implement pagination and sorting cleanly with Pageable?" },
         { "id": "jb-jpa-5", "difficulty": "medium", "tags": ["common"], "text": "What does @Transactional do, and when might it fail to roll back?" },
-        { "id": "jb-jpa-4", "difficulty": "hard", "text": "How does @Transactional propagation work, and why should you avoid holding transactions open during HTTP calls?" }
+        { "id": "jb-jpa-4", "difficulty": "hard", "text": "How does @Transactional propagation work, and why should you avoid holding transactions open during HTTP calls?" },
+        { "id": "jb-jpa-7", "difficulty": "hard", "text": "When should you use DTO projections or native queries instead of loading full managed JPA entities?" }
       ]
     },
     {
@@ -157,9 +183,11 @@
       "keywords": ["hibernate", "orm", "n+1", "lazy", "eager", "entity", "first-level cache", "dirty checking"],
       "questions": [
         { "id": "jb-hib-1", "difficulty": "easy", "text": "What is the difference between lazy loading and eager loading in Hibernate?" },
+        { "id": "jb-hib-5", "difficulty": "easy", "text": "What are the main entity lifecycle states in Hibernate?" },
         { "id": "jb-hib-2", "difficulty": "medium", "tags": ["common"], "text": "What is the N+1 query problem, and how do you fix it?" },
         { "id": "jb-hib-3", "difficulty": "medium", "text": "Explain the difference between Hibernate's first-level and second-level cache." },
-        { "id": "jb-hib-4", "difficulty": "hard", "text": "What is optimistic versus pessimistic locking, and when do you use @Version?" }
+        { "id": "jb-hib-4", "difficulty": "hard", "text": "What is optimistic versus pessimistic locking, and when do you use @Version?" },
+        { "id": "jb-hib-6", "difficulty": "hard", "text": "Why can LazyInitializationException occur with open-in-view disabled, and how do you fix it cleanly?" }
       ]
     },
     {
@@ -167,9 +195,11 @@
       "keywords": ["spring security", "jwt", "oauth", "cors", "csrf", "bcrypt", "authentication", "authorization"],
       "questions": [
         { "id": "jb-sec-1", "difficulty": "easy", "text": "What is the difference between authentication and authorization?" },
+        { "id": "jb-sec-5", "difficulty": "easy", "text": "What is the difference between role-based access control and authority-based checks in Spring Security?" },
         { "id": "jb-sec-2", "difficulty": "medium", "text": "Why do we hash passwords with BCrypt instead of encrypting or using SHA-256 directly?" },
         { "id": "jb-sec-3", "difficulty": "medium", "text": "How does stateless JWT authentication work inside the Spring Security filter chain?" },
-        { "id": "jb-sec-4", "difficulty": "hard", "text": "How do you handle JWT revocation, refresh tokens, and CORS/CSRF safely in a web API?" }
+        { "id": "jb-sec-4", "difficulty": "hard", "text": "How do you handle JWT revocation, refresh tokens, and CORS/CSRF safely in a web API?" },
+        { "id": "jb-sec-6", "difficulty": "hard", "text": "How do you protect against broken object-level authorization when a logged-in user guesses another user's resource ID?" }
       ]
     },
     {
@@ -179,7 +209,9 @@
         { "id": "jb-rest-1", "difficulty": "easy", "text": "What is the difference between PUT and PATCH in a REST API?" },
         { "id": "jb-rest-2", "difficulty": "easy", "text": "Which HTTP status codes do you return for 400, 401, 403, 404, and 409?" },
         { "id": "jb-rest-3", "difficulty": "medium", "text": "What does idempotency mean in REST, and why does it matter for retries?" },
-        { "id": "jb-rest-4", "difficulty": "hard", "text": "How would you design API versioning and rate limiting for a public backend?" }
+        { "id": "jb-rest-5", "difficulty": "medium", "text": "How do you design consistent validation errors and pagination metadata in REST API responses?" },
+        { "id": "jb-rest-4", "difficulty": "hard", "text": "How would you design API versioning and rate limiting for a public backend?" },
+        { "id": "jb-rest-6", "difficulty": "hard", "text": "How do you determine a real visitor's IP safely for rate limiting behind reverse proxies without letting clients spoof X-Forwarded-For?" }
       ]
     },
     {
@@ -187,9 +219,11 @@
       "keywords": ["microservices", "circuit breaker", "api gateway", "service discovery", "saga", "distributed", "resilience4j"],
       "questions": [
         { "id": "jb-ms-1", "difficulty": "easy", "text": "When would you choose a modular monolith over microservices?" },
+        { "id": "jb-ms-5", "difficulty": "easy", "text": "Why should microservices avoid sharing the same database tables directly?" },
         { "id": "jb-ms-2", "difficulty": "medium", "text": "What problem does an API Gateway solve in a microservices architecture?" },
         { "id": "jb-ms-3", "difficulty": "medium", "text": "How does the Circuit Breaker pattern protect downstream services?" },
-        { "id": "jb-ms-4", "difficulty": "hard", "text": "How do you maintain data consistency across microservices without distributed two-phase locks?" }
+        { "id": "jb-ms-4", "difficulty": "hard", "text": "How do you maintain data consistency across microservices without distributed two-phase locks?" },
+        { "id": "jb-ms-6", "difficulty": "hard", "text": "How do correlation IDs and distributed tracing help debug a slow request spanning five microservices?" }
       ]
     },
     {
@@ -197,9 +231,11 @@
       "keywords": ["kafka", "topic", "partition", "consumer group", "offset", "broker", "dead letter", "event driven"],
       "questions": [
         { "id": "jb-kaf-1", "difficulty": "easy", "text": "What is a Kafka topic, partition, and consumer group?" },
+        { "id": "jb-kaf-5", "difficulty": "easy", "text": "Why might you use Kafka instead of a synchronous REST call between two services?" },
         { "id": "jb-kaf-2", "difficulty": "medium", "text": "How does Kafka guarantee message ordering, and within what scope?" },
         { "id": "jb-kaf-3", "difficulty": "medium", "text": "How do you handle poison-pill messages or repeated failures using a dead-letter topic?" },
-        { "id": "jb-kaf-4", "difficulty": "hard", "text": "How do you design idempotent Kafka consumers under at-least-once delivery?" }
+        { "id": "jb-kaf-4", "difficulty": "hard", "text": "How do you design idempotent Kafka consumers under at-least-once delivery?" },
+        { "id": "jb-kaf-6", "difficulty": "hard", "text": "What causes consumer lag and rebalance storms, and how do you tune poll settings and partitions to fix them?" }
       ]
     },
     {
@@ -207,9 +243,11 @@
       "keywords": ["docker", "dockerfile", "container", "image", "compose", "multi-stage", "volume"],
       "questions": [
         { "id": "jb-doc-1", "difficulty": "easy", "text": "What is the difference between a Docker image and a Docker container?" },
+        { "id": "jb-doc-5", "difficulty": "easy", "text": "Why should you pass secrets via environment variables at runtime instead of baking them into a Dockerfile?" },
         { "id": "jb-doc-2", "difficulty": "medium", "text": "Why do we use multi-stage Docker builds for Java Spring Boot apps?" },
         { "id": "jb-doc-3", "difficulty": "medium", "text": "What is the difference between COPY and ADD, and CMD and ENTRYPOINT?" },
-        { "id": "jb-doc-4", "difficulty": "hard", "text": "How do you keep Spring Boot container images small, secure, and memory-safe on tight limits?" }
+        { "id": "jb-doc-4", "difficulty": "hard", "text": "How do you keep Spring Boot container images small, secure, and memory-safe on tight limits?" },
+        { "id": "jb-doc-6", "difficulty": "hard", "text": "How do Docker layer caching and graceful SIGTERM handling improve CI build speed and zero-downtime restarts?" }
       ]
     },
     {
@@ -219,7 +257,9 @@
         { "id": "jb-git-1", "difficulty": "easy", "text": "What is the difference between git merge and git rebase?" },
         { "id": "jb-git-2", "difficulty": "easy", "text": "What is the difference between git revert and git reset?" },
         { "id": "jb-git-3", "difficulty": "medium", "text": "How do you safely resolve a complex merge conflict during a release?" },
-        { "id": "jb-git-4", "difficulty": "hard", "text": "How would you recover commits after an accidental hard reset or remove a secret pushed to Git?" }
+        { "id": "jb-git-5", "difficulty": "medium", "text": "When would you use git cherry-pick or git stash during day-to-day bug fixing?" },
+        { "id": "jb-git-4", "difficulty": "hard", "text": "How would you recover commits after an accidental hard reset or remove a secret pushed to Git?" },
+        { "id": "jb-git-6", "difficulty": "hard", "text": "How do you use git bisect and interactive rebase to locate a regression and keep a shared main branch clean?" }
       ]
     },
     {
@@ -227,9 +267,11 @@
       "keywords": ["testing", "junit", "mockito", "mockmvc", "springboottest", "integration test", "unit test", "tdd"],
       "questions": [
         { "id": "jb-tst-1", "difficulty": "easy", "text": "What is the difference between a unit test and an integration test?" },
+        { "id": "jb-tst-5", "difficulty": "easy", "text": "What is the Arrange-Act-Assert pattern, and why keep tests focused on one behavior?" },
         { "id": "jb-tst-2", "difficulty": "medium", "text": "How do @Mock and @InjectMocks differ from @MockitoBean or @MockBean in Spring tests?" },
         { "id": "jb-tst-3", "difficulty": "medium", "text": "When would you use @WebMvcTest instead of @SpringBootTest?" },
-        { "id": "jb-tst-4", "difficulty": "hard", "text": "How do you test database queries and external HTTP APIs reliably without flaky tests?" }
+        { "id": "jb-tst-4", "difficulty": "hard", "text": "How do you test database queries and external HTTP APIs reliably without flaky tests?" },
+        { "id": "jb-tst-6", "difficulty": "hard", "text": "How do you test retry logic, timeouts, and concurrent race conditions deterministically in CI?" }
       ]
     }
   ]

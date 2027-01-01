@@ -6,163 +6,205 @@ All questions across all 5 domains plus shared Behavioural and HR rounds.
 
 | Domain | Topics | Questions | Common |
 | --- | ---: | ---: | ---: |
-| Java Backend | 21 | 86 | 6 |
+| Java Backend | 21 | 128 | 6 |
 | Frontend | 12 | 72 | 5 |
 | Python | 12 | 72 | 5 |
 | Data Analyst | 11 | 66 | 5 |
 | AI/ML | 11 | 66 | 5 |
-| **Total (domains)** | | **362** | **26** |
+| **Total (domains)** | | **404** | **26** |
 
 ## Java Backend (`java-backend.json`)
 
-### Core Java (3 easy / 1 medium / 1 hard)
+### Core Java (3 easy / 2 medium / 2 hard)
 
 - `jb-core-1` (`easy`) What is the difference between String, StringBuilder, and StringBuffer in Java?
 - `jb-core-2` (`easy`) What is the difference between == and the equals() method in Java?
 - `jb-core-5` (`easy`) **[common]** Why are Strings immutable?
 - `jb-core-3` (`medium`) Why should you override both equals() and hashCode() together?
+- `jb-core-6` (`medium`) What is the difference between final, finally, and finalize in Java?
 - `jb-core-4` (`hard`) How would you design a truly immutable class in Java when it holds mutable fields?
+- `jb-core-7` (`hard`) How does Java pass-by-value behave with object references, and when does string interning help or hurt memory?
 
-### OOP (2 easy / 1 medium / 1 hard)
+### OOP (2 easy / 2 medium / 2 hard)
 
 - `jb-oop-1` (`easy`) **[common]** What is the difference between an abstract class and an interface in Java?
 - `jb-oop-2` (`easy`) What is the difference between method overloading and method overriding?
 - `jb-oop-3` (`medium`) When should you prefer composition over inheritance in your design?
+- `jb-oop-5` (`medium`) How do default and static methods in Java interfaces work, and how do you resolve diamond conflicts?
 - `jb-oop-4` (`hard`) Explain SOLID principles and how one of them helped you refactor real code.
+- `jb-oop-6` (`hard`) How do you apply the Liskov Substitution Principle safely when designing class hierarchies in a backend service?
 
-### Collections (1 easy / 2 medium / 1 hard)
+### Collections (2 easy / 2 medium / 2 hard)
 
 - `jb-col-1` (`easy`) What is the difference between ArrayList and LinkedList, and when do you pick each?
+- `jb-col-5` (`easy`) What is the difference between HashSet and TreeSet in Java?
 - `jb-col-2` (`medium`) **[common]** How does HashMap work internally in Java, including collision handling?
 - `jb-col-3` (`medium`) What is the difference between Comparable and Comparator?
 - `jb-col-4` (`hard`) How does ConcurrentHashMap achieve thread safety better than a synchronized Map?
+- `jb-col-6` (`hard`) What is the difference between fail-fast and fail-safe iterators, and why does mutating a HashMap key break lookups?
 
-### Exceptions (2 easy / 1 medium / 1 hard)
+### Exceptions (2 easy / 2 medium / 2 hard)
 
 - `jb-exc-1` (`easy`) What is the difference between checked and unchecked exceptions in Java?
 - `jb-exc-2` (`easy`) How does try-with-resources work, and what interface must a resource implement?
 - `jb-exc-3` (`medium`) When would you create a custom exception, and what details should it carry?
+- `jb-exc-5` (`medium`) What happens if both the try block and the finally block throw an exception, and how does try-with-resources handle suppressed exceptions?
 - `jb-exc-4` (`hard`) How do you avoid swallowing exceptions or leaking stack traces in production APIs?
+- `jb-exc-6` (`hard`) What is the performance cost of creating exceptions, and when should you avoid using exceptions for normal control flow?
 
-### Multithreading (1 easy / 2 medium / 1 hard)
+### Multithreading (2 easy / 2 medium / 2 hard)
 
 - `jb-thr-1` (`easy`) What is the difference between a thread and a process?
+- `jb-thr-5` (`easy`) What is the difference between Runnable and Callable in Java?
 - `jb-thr-2` (`medium`) What does the volatile keyword guarantee, and when is it not enough?
 - `jb-thr-3` (`medium`) Why do we use ExecutorService instead of creating raw Thread objects?
 - `jb-thr-4` (`hard`) How do you detect and prevent deadlocks in a concurrent Java service?
+- `jb-thr-6` (`hard`) How do CompletableFuture pipelines and Java 21 virtual threads change how you handle I/O-heavy backend workloads?
 
-### Java 8+ (1 easy / 2 medium / 1 hard)
+### Java 8+ (2 easy / 2 medium / 2 hard)
 
 - `jb-j8-1` (`easy`) What is the difference between map() and flatMap() in Java Streams?
+- `jb-j8-5` (`easy`) What is a functional interface, and give two built-in examples from java.util.function?
 - `jb-j8-2` (`medium`) How do you use Optional properly, and what common mistakes should you avoid?
 - `jb-j8-3` (`medium`) When are Java records a good fit, and what are their limitations?
 - `jb-j8-4` (`hard`) When can a parallel stream actually hurt performance in a backend application?
+- `jb-j8-6` (`hard`) How do sealed classes and pattern matching for switch help model strict domain states safely?
 
-### JVM (1 easy / 2 medium / 1 hard)
+### JVM (2 easy / 2 medium / 2 hard)
 
 - `jb-jvm-1` (`easy`) What is the difference between JDK, JRE, and JVM?
+- `jb-jvm-5` (`easy`) What happens to Java source code from javac compilation to bytecode execution on the JVM?
 - `jb-jvm-2` (`medium`) What is stored in heap memory versus stack memory in the JVM?
 - `jb-jvm-3` (`medium`) How does garbage collection decide which objects can be reclaimed?
 - `jb-jvm-4` (`hard`) How would you investigate an OutOfMemoryError in a running Java service?
+- `jb-jvm-6` (`hard`) How do G1GC and ZGC differ, and which JVM flags would you check for high GC pause times?
 
-### JDBC (1 easy / 2 medium / 1 hard)
+### JDBC (2 easy / 2 medium / 2 hard)
 
 - `jb-jdbc-1` (`easy`) Why should you use PreparedStatement instead of Statement in JDBC?
+- `jb-jdbc-5` (`easy`) Why must you close Connection, Statement, and ResultSet objects after executing a JDBC query?
 - `jb-jdbc-2` (`medium`) How do you handle transactions manually using JDBC Connection?
 - `jb-jdbc-3` (`medium`) What problem does a connection pool like HikariCP solve?
 - `jb-jdbc-4` (`hard`) How would you batch insert a large dataset efficiently using JDBC?
+- `jb-jdbc-6` (`hard`) How do you size a HikariCP connection pool and diagnose connection leak warnings under traffic spikes?
 
-### SQL/MySQL (1 easy / 2 medium / 1 hard)
+### SQL/MySQL (2 easy / 2 medium / 2 hard)
 
 - `jb-sql-1` (`easy`) What is the difference between INNER JOIN and LEFT JOIN?
+- `jb-sql-5` (`easy`) What is the difference between a primary key, a unique key, and a foreign key?
 - `jb-sql-2` (`medium`) How do database indexes speed up reads, and what trade-offs do they have?
 - `jb-sql-3` (`medium`) What are the ACID properties of a database transaction?
 - `jb-sql-4` (`hard`) How would you debug and optimize a slow SQL query in MySQL?
+- `jb-sql-6` (`hard`) How do transaction isolation levels in MySQL InnoDB prevent or allow dirty reads, non-repeatable reads, and phantom reads?
 
-### Spring Core (2 easy / 1 medium / 1 hard)
+### Spring Core (2 easy / 2 medium / 2 hard)
 
 - `jb-sc-1` (`easy`) **[common]** What is Inversion of Control and Dependency Injection in Spring?
 - `jb-sc-2` (`easy`) Why is constructor injection preferred over field injection?
 - `jb-sc-3` (`medium`) What are the main Spring bean scopes, and which one is the default?
+- `jb-sc-5` (`medium`) Explain the main stages of the Spring bean lifecycle from instantiation to destruction.
 - `jb-sc-4` (`hard`) How does Spring AOP work under the hood, and what is a self-invocation pitfall?
+- `jb-sc-6` (`hard`) Why do circular dependencies happen in Spring constructor injection, and how should you fix the design cleanly?
 
-### Spring Boot (1 easy / 2 medium / 1 hard)
+### Spring Boot (2 easy / 2 medium / 2 hard)
 
 - `jb-sb-1` (`easy`) What does the @SpringBootApplication annotation combine?
+- `jb-sb-5` (`easy`) How do Spring Boot starters simplify dependency management compared to plain Spring?
 - `jb-sb-2` (`medium`) How does Spring Boot auto-configuration decide which beans to create?
 - `jb-sb-3` (`medium`) How do Spring profiles help manage dev, test, and production configs?
 - `jb-sb-4` (`hard`) How do you diagnose slow startup or conflicting auto-configurations in Spring Boot?
+- `jb-sb-6` (`hard`) How do you expose safe Actuator health, readiness, and liveness probes in production without leaking internal details?
 
-### Spring MVC (1 easy / 2 medium / 1 hard)
+### Spring MVC (2 easy / 2 medium / 2 hard)
 
 - `jb-mvc-1` (`easy`) What is the difference between @Controller and @RestController?
+- `jb-mvc-5` (`easy`) What is the difference between @RequestParam, @PathVariable, and @RequestBody?
 - `jb-mvc-2` (`medium`) Walk through the lifecycle of an HTTP request in Spring MVC's DispatcherServlet.
 - `jb-mvc-3` (`medium`) How do @RestControllerAdvice and @ExceptionHandler centralize error handling?
 - `jb-mvc-4` (`hard`) What is the difference between a Servlet Filter and a Spring HandlerInterceptor?
+- `jb-mvc-6` (`hard`) How do content negotiation and custom HttpMessageConverters handle JSON, binary, or streaming responses safely?
 
-### Spring Data JPA (1 easy / 3 medium / 1 hard)
+### Spring Data JPA (2 easy / 3 medium / 2 hard)
 
 - `jb-jpa-1` (`easy`) What is the difference between CrudRepository and JpaRepository?
+- `jb-jpa-6` (`easy`) What is the difference between save() and saveAndFlush() in Spring Data JPA?
 - `jb-jpa-2` (`medium`) How do derived query methods differ from custom @Query JPQL queries?
 - `jb-jpa-3` (`medium`) How do you implement pagination and sorting cleanly with Pageable?
 - `jb-jpa-5` (`medium`) **[common]** What does @Transactional do, and when might it fail to roll back?
 - `jb-jpa-4` (`hard`) How does @Transactional propagation work, and why should you avoid holding transactions open during HTTP calls?
+- `jb-jpa-7` (`hard`) When should you use DTO projections or native queries instead of loading full managed JPA entities?
 
-### Hibernate (1 easy / 2 medium / 1 hard)
+### Hibernate (2 easy / 2 medium / 2 hard)
 
 - `jb-hib-1` (`easy`) What is the difference between lazy loading and eager loading in Hibernate?
+- `jb-hib-5` (`easy`) What are the main entity lifecycle states in Hibernate?
 - `jb-hib-2` (`medium`) **[common]** What is the N+1 query problem, and how do you fix it?
 - `jb-hib-3` (`medium`) Explain the difference between Hibernate's first-level and second-level cache.
 - `jb-hib-4` (`hard`) What is optimistic versus pessimistic locking, and when do you use @Version?
+- `jb-hib-6` (`hard`) Why can LazyInitializationException occur with open-in-view disabled, and how do you fix it cleanly?
 
-### Spring Security (1 easy / 2 medium / 1 hard)
+### Spring Security (2 easy / 2 medium / 2 hard)
 
 - `jb-sec-1` (`easy`) What is the difference between authentication and authorization?
+- `jb-sec-5` (`easy`) What is the difference between role-based access control and authority-based checks in Spring Security?
 - `jb-sec-2` (`medium`) Why do we hash passwords with BCrypt instead of encrypting or using SHA-256 directly?
 - `jb-sec-3` (`medium`) How does stateless JWT authentication work inside the Spring Security filter chain?
 - `jb-sec-4` (`hard`) How do you handle JWT revocation, refresh tokens, and CORS/CSRF safely in a web API?
+- `jb-sec-6` (`hard`) How do you protect against broken object-level authorization when a logged-in user guesses another user's resource ID?
 
-### REST APIs (2 easy / 1 medium / 1 hard)
+### REST APIs (2 easy / 2 medium / 2 hard)
 
 - `jb-rest-1` (`easy`) What is the difference between PUT and PATCH in a REST API?
 - `jb-rest-2` (`easy`) Which HTTP status codes do you return for 400, 401, 403, 404, and 409?
 - `jb-rest-3` (`medium`) What does idempotency mean in REST, and why does it matter for retries?
+- `jb-rest-5` (`medium`) How do you design consistent validation errors and pagination metadata in REST API responses?
 - `jb-rest-4` (`hard`) How would you design API versioning and rate limiting for a public backend?
+- `jb-rest-6` (`hard`) How do you determine a real visitor's IP safely for rate limiting behind reverse proxies without letting clients spoof X-Forwarded-For?
 
-### Microservices (1 easy / 2 medium / 1 hard)
+### Microservices (2 easy / 2 medium / 2 hard)
 
 - `jb-ms-1` (`easy`) When would you choose a modular monolith over microservices?
+- `jb-ms-5` (`easy`) Why should microservices avoid sharing the same database tables directly?
 - `jb-ms-2` (`medium`) What problem does an API Gateway solve in a microservices architecture?
 - `jb-ms-3` (`medium`) How does the Circuit Breaker pattern protect downstream services?
 - `jb-ms-4` (`hard`) How do you maintain data consistency across microservices without distributed two-phase locks?
+- `jb-ms-6` (`hard`) How do correlation IDs and distributed tracing help debug a slow request spanning five microservices?
 
-### Kafka (1 easy / 2 medium / 1 hard)
+### Kafka (2 easy / 2 medium / 2 hard)
 
 - `jb-kaf-1` (`easy`) What is a Kafka topic, partition, and consumer group?
+- `jb-kaf-5` (`easy`) Why might you use Kafka instead of a synchronous REST call between two services?
 - `jb-kaf-2` (`medium`) How does Kafka guarantee message ordering, and within what scope?
 - `jb-kaf-3` (`medium`) How do you handle poison-pill messages or repeated failures using a dead-letter topic?
 - `jb-kaf-4` (`hard`) How do you design idempotent Kafka consumers under at-least-once delivery?
+- `jb-kaf-6` (`hard`) What causes consumer lag and rebalance storms, and how do you tune poll settings and partitions to fix them?
 
-### Docker (1 easy / 2 medium / 1 hard)
+### Docker (2 easy / 2 medium / 2 hard)
 
 - `jb-doc-1` (`easy`) What is the difference between a Docker image and a Docker container?
+- `jb-doc-5` (`easy`) Why should you pass secrets via environment variables at runtime instead of baking them into a Dockerfile?
 - `jb-doc-2` (`medium`) Why do we use multi-stage Docker builds for Java Spring Boot apps?
 - `jb-doc-3` (`medium`) What is the difference between COPY and ADD, and CMD and ENTRYPOINT?
 - `jb-doc-4` (`hard`) How do you keep Spring Boot container images small, secure, and memory-safe on tight limits?
+- `jb-doc-6` (`hard`) How do Docker layer caching and graceful SIGTERM handling improve CI build speed and zero-downtime restarts?
 
-### Git (2 easy / 1 medium / 1 hard)
+### Git (2 easy / 2 medium / 2 hard)
 
 - `jb-git-1` (`easy`) What is the difference between git merge and git rebase?
 - `jb-git-2` (`easy`) What is the difference between git revert and git reset?
 - `jb-git-3` (`medium`) How do you safely resolve a complex merge conflict during a release?
+- `jb-git-5` (`medium`) When would you use git cherry-pick or git stash during day-to-day bug fixing?
 - `jb-git-4` (`hard`) How would you recover commits after an accidental hard reset or remove a secret pushed to Git?
+- `jb-git-6` (`hard`) How do you use git bisect and interactive rebase to locate a regression and keep a shared main branch clean?
 
-### Testing (1 easy / 2 medium / 1 hard)
+### Testing (2 easy / 2 medium / 2 hard)
 
 - `jb-tst-1` (`easy`) What is the difference between a unit test and an integration test?
+- `jb-tst-5` (`easy`) What is the Arrange-Act-Assert pattern, and why keep tests focused on one behavior?
 - `jb-tst-2` (`medium`) How do @Mock and @InjectMocks differ from @MockitoBean or @MockBean in Spring tests?
 - `jb-tst-3` (`medium`) When would you use @WebMvcTest instead of @SpringBootTest?
 - `jb-tst-4` (`hard`) How do you test database queries and external HTTP APIs reliably without flaky tests?
+- `jb-tst-6` (`hard`) How do you test retry logic, timeouts, and concurrent race conditions deterministically in CI?
 
 ## Frontend (`frontend.json`)
 
