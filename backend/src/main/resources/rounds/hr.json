@@ -1,0 +1,53 @@
+{
+  "round": "HR",
+  "topics": [
+    {
+      "name": "About yourself",
+      "questions": [
+        { "id": "hr-about-1", "difficulty": "easy", "text": "Walk me through your background and what makes you a strong fit for this role." },
+        { "id": "hr-about-2", "difficulty": "easy", "text": "What motivates you in your day-to-day work?" }
+      ]
+    },
+    {
+      "name": "Strengths and weaknesses",
+      "questions": [
+        { "id": "hr-sw-1", "difficulty": "easy", "text": "What are your biggest strengths, and can you share a brief example?" },
+        { "id": "hr-sw-2", "difficulty": "easy", "text": "What is one weakness you are actively working to improve, and how?" }
+      ]
+    },
+    {
+      "name": "Why this role",
+      "questions": [
+        { "id": "hr-role-1", "difficulty": "easy", "text": "Why are you interested in this role and why are you looking for a change or your first opportunity?" },
+        { "id": "hr-role-2", "difficulty": "medium", "text": "What do you look for in a team and manager to do your best work?" }
+      ]
+    },
+    {
+      "name": "Career goals",
+      "questions": [
+        { "id": "hr-goal-1", "difficulty": "easy", "text": "Where do you see yourself professionally over the next two to three years?" },
+        { "id": "hr-goal-2", "difficulty": "medium", "text": "Which skills do you want to build next in your career, and why?" }
+      ]
+    },
+    {
+      "name": "Salary expectations",
+      "questions": [
+        { "id": "hr-sal-1", "difficulty": "medium", "text": "What are your salary expectations for this role?" },
+        { "id": "hr-sal-2", "difficulty": "medium", "text": "How do you weigh compensation against learning and growth opportunities?" }
+      ]
+    },
+    {
+      "name": "Joining date",
+      "questions": [
+        { "id": "hr-join-1", "difficulty": "easy", "text": "How soon can you join if selected, and do you have a notice period?" }
+      ]
+    },
+    {
+      "name": "Relocation",
+      "questions": [
+        { "id": "hr-rel-1", "difficulty": "easy", "text": "Are you comfortable relocating or working in a hybrid or on-site schedule?" },
+        { "id": "hr-rel-2", "difficulty": "easy", "text": "Do you have any location preferences or constraints we should know about?" }
+      ]
+    }
+  ]
+}

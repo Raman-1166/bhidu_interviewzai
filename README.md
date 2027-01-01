@@ -5,7 +5,7 @@
 ## How it works
 
 1. Add your resume (PDF via PDF.js, TXT, or pasted text). Remove your phone number and address first.
-2. Choose your experience level (`Fresher` to `10 years`) and allow camera, microphone, and entire-screen sharing.
+2. Choose your experience level (`Fresher` to `10 years`), domain (and optional single topic), and allow microphone access.
 3. Bhidu automatically detects the interview domain from your resume (e.g. `Java Backend Developer`, `Data Analyst`), saves it in MySQL, displays `Domain: ...`, introduces itself, and asks you to introduce yourself first.
 4. Answer aloud on the hands-free voice-only screen (5-second pause auto-submits; say *"repeat"* to replay the question or *"end interview"* to finish). After each answer, Bhidu reacts in 3D (`great`, `okay`, or `think`) using **one** Gemini call, pauses 1.5s, and asks the next high-frequency skill-based question (5–15 questions enforced server-side).
 5. Numeric scores, feedback, and gaps stay hidden until the end, when Bhidu speaks a closing line and generates a full scored report.

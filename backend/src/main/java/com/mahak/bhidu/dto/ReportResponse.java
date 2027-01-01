@@ -12,13 +12,31 @@ public record ReportResponse(
         List<String> gaps,
         List<String> improvements,
         List<String> nextSteps,
-        List<QuestionReport> questions) {
+        List<QuestionReport> questions,
+        List<TopicScore> topicScores,
+        List<RoundScore> roundScores,
+        List<String> weakTopics,
+        List<String> uncoveredTopics) {
 
     public record QuestionReport(
             String question,
             String answer,
-            int score,
+            Integer score,
             String feedback,
-            String better) {
+            String better,
+            String topic,
+            String round) {
+    }
+
+    public record TopicScore(
+            String topic,
+            int score,
+            int questionsAsked) {
+    }
+
+    public record RoundScore(
+            String round,
+            int score,
+            int questionsAsked) {
     }
 }

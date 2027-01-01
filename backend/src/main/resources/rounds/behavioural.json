@@ -1,0 +1,45 @@
+{
+  "round": "Behavioural",
+  "topics": [
+    {
+      "name": "Teamwork",
+      "questions": [
+        { "id": "beh-team-1", "difficulty": "easy", "text": "Tell me about a time you worked well with a team to finish something important." },
+        { "id": "beh-team-2", "difficulty": "medium", "text": "Describe a situation where you had to help a teammate who was stuck." },
+        { "id": "beh-team-3", "difficulty": "hard", "text": "Tell me about a time you influenced a team decision without having formal authority." }
+      ]
+    },
+    {
+      "name": "Conflict",
+      "questions": [
+        { "id": "beh-conf-1", "difficulty": "easy", "text": "Tell me about a disagreement you had with a teammate or peer and how you handled it." },
+        { "id": "beh-conf-2", "difficulty": "medium", "text": "Describe a time you disagreed with feedback or a design decision. What did you do?" },
+        { "id": "beh-conf-3", "difficulty": "hard", "text": "Tell me about a time two people or teams had conflicting priorities and you helped resolve it." }
+      ]
+    },
+    {
+      "name": "Deadlines",
+      "questions": [
+        { "id": "beh-dead-1", "difficulty": "easy", "text": "Tell me about a time you worked under a tight deadline and delivered on time." },
+        { "id": "beh-dead-2", "difficulty": "medium", "text": "Describe a time you realized you might miss a deadline. How did you communicate and act?" },
+        { "id": "beh-dead-3", "difficulty": "hard", "text": "Tell me about a time you had to juggle multiple urgent tasks with competing deadlines." }
+      ]
+    },
+    {
+      "name": "Mistakes",
+      "questions": [
+        { "id": "beh-mist-1", "difficulty": "easy", "text": "Tell me about a mistake you made in a project or task and what you learned from it." },
+        { "id": "beh-mist-2", "difficulty": "medium", "text": "Describe a bug or error you caused that affected others. How did you fix it and prevent a repeat?" },
+        { "id": "beh-mist-3", "difficulty": "hard", "text": "Tell me about a technical decision that turned out wrong and how you corrected course." }
+      ]
+    },
+    {
+      "name": "Learning",
+      "questions": [
+        { "id": "beh-learn-1", "difficulty": "easy", "text": "Tell me about a new tool or skill you learned quickly on your own." },
+        { "id": "beh-learn-2", "difficulty": "medium", "text": "Describe a time you received critical feedback and changed how you worked because of it." },
+        { "id": "beh-learn-3", "difficulty": "hard", "text": "Tell me about a time you had to solve an ambiguous problem with very little guidance." }
+      ]
+    }
+  ]
+}

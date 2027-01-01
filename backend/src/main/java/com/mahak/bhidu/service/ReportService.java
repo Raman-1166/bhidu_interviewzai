@@ -11,13 +11,19 @@ import com.mahak.bhidu.model.Turn;
 import com.mahak.bhidu.repository.InterviewRepository;
 import com.mahak.bhidu.repository.ReportRepository;
 import com.mahak.bhidu.repository.TurnRepository;
+import com.mahak.bhidu.service.DomainCatalogService.DomainBank;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class ReportService {
@@ -27,6 +33,7 @@ public class ReportService {
     private final ReportRepository reportRepository;
     private final GeminiClient geminiClient;
     private final PromptBuilder promptBuilder;
+    private final DomainCatalogService domainCatalogService;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transactionTemplate;
 
@@ -36,6 +43,7 @@ public class ReportService {
             ReportRepository reportRepository,
             GeminiClient geminiClient,
             PromptBuilder promptBuilder,
+            DomainCatalogService domainCatalogService,
             ObjectMapper objectMapper,
             TransactionTemplate transactionTemplate) {
         this.interviewRepository = interviewRepository;
@@ -43,6 +51,7 @@ public class ReportService {
         this.reportRepository = reportRepository;
         this.geminiClient = geminiClient;
         this.promptBuilder = promptBuilder;
+        this.domainCatalogService = domainCatalogService;
         this.objectMapper = objectMapper;
         this.transactionTemplate = transactionTemplate;
     }
@@ -66,7 +75,11 @@ public class ReportService {
                         "NO_ANSWERS",
                         "No answers were submitted, so a report cannot be generated.");
             }
-            return new ReportSnapshot(interview.getExperience(), answeredTurns);
+            String domain = interview.getDomain() == null ? "" : interview.getDomain();
+            List<Turn> allDomainTurns = (interview.getClientId() != null && !interview.getClientId().isBlank() && !domain.isBlank())
+                    ? turnRepository.findHistoryByClientIdAndDomain(interview.getClientId(), domain)
+                    : answeredTurns;
+            return new ReportSnapshot(interview.getExperience(), domain, answeredTurns, allDomainTurns);
         });
 
         // Call Gemini outside the DB transaction so JDBC connections aren't held during HTTP I/O.
@@ -75,7 +88,7 @@ public class ReportService {
                 promptBuilder.buildReportMessages(snapshot.answeredTurns()),
                 PromptBuilder.REPORT_RESPONSE_SCHEMA);
 
-        ReportResponse report = mapReport(raw, snapshot.answeredTurns());
+        ReportResponse report = mapReport(raw, snapshot.domain(), snapshot.answeredTurns(), snapshot.allDomainTurns());
         String reportJson = writeJson(report);
 
         try {
@@ -107,7 +120,7 @@ public class ReportService {
         return reportRepository.findByInterviewId(interviewId).map(this::readJson);
     }
 
-    private ReportResponse mapReport(JsonNode raw, List<Turn> answeredTurns) {
+    private ReportResponse mapReport(JsonNode raw, String domain, List<Turn> answeredTurns, List<Turn> allDomainTurns) {
         int overall = clamp(raw.path("overall").asInt(0), 0, 100);
         int technical = clamp(raw.path("technical").asInt(0), 0, 100);
         int communication = clamp(raw.path("communication").asInt(0), 0, 100);
@@ -124,8 +137,15 @@ public class ReportService {
         for (int i = 0; i < answeredTurns.size(); i++) {
             Turn turn = answeredTurns.get(i);
             JsonNode item = (rawQuestions.isArray() && i < rawQuestions.size()) ? rawQuestions.get(i) : null;
-            int fallbackScore = turn.getScore() == null ? 0 : turn.getScore();
-            int score = clamp(item != null && item.has("score") ? item.path("score").asInt(fallbackScore) : fallbackScore, 0, 10);
+            Integer fallbackScore = turn.getScore();
+            Integer score;
+            if (isUnanswered(turn)) {
+                score = null;
+            } else if (item != null && item.has("score") && !item.path("score").isNull()) {
+                score = clamp(item.path("score").asInt(fallbackScore == null ? 0 : fallbackScore), 0, 10);
+            } else {
+                score = fallbackScore == null ? null : clamp(fallbackScore, 0, 10);
+            }
             String feedback = item != null ? item.path("feedback").asText("").trim() : "";
             if (feedback.isEmpty() && turn.getFeedback() != null) {
                 feedback = turn.getFeedback();
@@ -139,8 +159,18 @@ public class ReportService {
                     turn.getAnswer(),
                     score,
                     feedback,
-                    better));
+                    better,
+                    turn.getTopic(),
+                    turn.getRound()));
         }
+
+        List<ReportResponse.TopicScore> topicScores = computeTopicScores(answeredTurns);
+        List<ReportResponse.RoundScore> roundScores = computeRoundScores(answeredTurns);
+        List<String> weakTopics = topicScores.stream()
+                .filter(ts -> ts.score() < 60)
+                .map(ReportResponse.TopicScore::topic)
+                .toList();
+        List<String> uncoveredTopics = computeUncoveredTopics(domain, allDomainTurns);
 
         return new ReportResponse(
                 overall,
@@ -152,7 +182,77 @@ public class ReportService {
                 gaps,
                 improvements,
                 nextSteps,
-                questionReports);
+                questionReports,
+                topicScores,
+                roundScores,
+                weakTopics,
+                uncoveredTopics);
+    }
+
+    static List<ReportResponse.RoundScore> computeRoundScores(List<Turn> turns) {
+        Map<String, List<Integer>> scoresByRound = new LinkedHashMap<>();
+        for (Turn turn : turns) {
+            if (turn.getRound() == null || turn.getRound().isBlank() || "Introduction".equalsIgnoreCase(turn.getRound().trim())) {
+                continue;
+            }
+            if (isUnanswered(turn) || turn.getScore() == null) {
+                continue;
+            }
+            String round = turn.getRound().trim();
+            scoresByRound.computeIfAbsent(round, k -> new ArrayList<>()).add(clamp(turn.getScore(), 0, 10));
+        }
+        List<ReportResponse.RoundScore> result = new ArrayList<>();
+        scoresByRound.forEach((round, scores) -> {
+            double avg = scores.stream().mapToInt(Integer::intValue).average().orElse(0.0);
+            result.add(new ReportResponse.RoundScore(round, (int) Math.round(avg * 10.0), scores.size()));
+        });
+        return result;
+    }
+
+    static List<ReportResponse.TopicScore> computeTopicScores(List<Turn> turns) {
+        Map<String, List<Integer>> scoresByTopic = new LinkedHashMap<>();
+        for (Turn turn : turns) {
+            if (turn.getTopic() == null || turn.getTopic().isBlank() || "Introduction".equalsIgnoreCase(turn.getTopic().trim())) {
+                continue;
+            }
+            // Never count unanswered or unscored turns as 0 in topic averages.
+            if (isUnanswered(turn) || turn.getScore() == null) {
+                continue;
+            }
+            String topic = turn.getTopic().trim();
+            scoresByTopic.computeIfAbsent(topic, k -> new ArrayList<>()).add(clamp(turn.getScore(), 0, 10));
+        }
+        List<ReportResponse.TopicScore> result = new ArrayList<>();
+        scoresByTopic.forEach((topic, scores) -> {
+            double avg = scores.stream().mapToInt(Integer::intValue).average().orElse(0.0);
+            result.add(new ReportResponse.TopicScore(topic, (int) Math.round(avg * 10.0), scores.size()));
+        });
+        return result;
+    }
+
+    private List<String> computeUncoveredTopics(String domain, List<Turn> allDomainTurns) {
+        Optional<DomainBank> bankOpt = domainCatalogService.findBank(domain);
+        if (bankOpt.isEmpty()) {
+            return List.of();
+        }
+        Set<String> covered = new HashSet<>();
+        for (Turn turn : allDomainTurns) {
+            if (turn.getTopic() == null || turn.getTopic().isBlank() || isUnanswered(turn)) {
+                continue;
+            }
+            covered.add(turn.getTopic().trim().toLowerCase(Locale.ROOT));
+        }
+        return bankOpt.get().topicNames().stream()
+                .filter(name -> !covered.contains(name.toLowerCase(Locale.ROOT)))
+                .toList();
+    }
+
+    static boolean isUnanswered(Turn turn) {
+        if (turn == null || turn.getAnswer() == null) {
+            return true;
+        }
+        String trimmed = turn.getAnswer().trim();
+        return trimmed.isEmpty() || "(no answer)".equalsIgnoreCase(trimmed);
     }
 
     private List<String> readStringList(JsonNode node) {
@@ -188,6 +288,6 @@ public class ReportService {
         return Math.max(min, Math.min(max, value));
     }
 
-    private record ReportSnapshot(String experience, List<Turn> answeredTurns) {
+    private record ReportSnapshot(String experience, String domain, List<Turn> answeredTurns, List<Turn> allDomainTurns) {
     }
 }

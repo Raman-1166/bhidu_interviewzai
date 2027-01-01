@@ -58,6 +58,7 @@ class InterviewFlowIntegrationTest {
 
     private static HttpServer stubGemini;
     private static final AtomicBoolean STUB_DONE_FLAG = new AtomicBoolean(true);
+    private static final AtomicBoolean STUB_FOLLOW_UP = new AtomicBoolean(false);
     private static final AtomicInteger STUB_STATUS = new AtomicInteger(200);
     private static final AtomicInteger GEMINI_CALLS = new AtomicInteger(0);
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -101,9 +102,11 @@ class InterviewFlowIntegrationTest {
                 responseJson = wrapCandidate(reportJson);
             } else if (body.contains("reaction")) {
                 boolean done = STUB_DONE_FLAG.get();
+                boolean needFu = STUB_FOLLOW_UP.get();
+                String fu = needFu ? "Can you explain your own contribution in more detail?" : "";
                 String inner = """
-                        {"score":7,"reaction":"okay","feedback":"Good clarity","gap":"Add a concrete metric","nextQuestion":"Question %d from resume?","closingMessage":"%s","done":%s}
-                        """.formatted(callNo, done ? "Thanks for joining today! Your report is on the way." : "", done).trim();
+                        {"score":7,"reaction":"okay","feedback":"Good clarity","gap":"Add a concrete metric","nextQuestion":"Question %d from resume?","needsFollowUp":%s,"followUpQuestion":"%s","closingMessage":"%s","done":%s}
+                        """.formatted(callNo, needFu, fu, done ? "Thanks for joining today! Your report is on the way." : "", done).trim();
                 responseJson = wrapCandidate(inner);
             } else {
                 String startInner = """
@@ -162,6 +165,7 @@ class InterviewFlowIntegrationTest {
     void resetState() {
         GEMINI_CALLS.set(0);
         STUB_DONE_FLAG.set(true);
+        STUB_FOLLOW_UP.set(false);
         STUB_STATUS.set(200);
         interviewService.clearRateLimits();
         reportRepository.deleteAll();
@@ -197,7 +201,7 @@ class InterviewFlowIntegrationTest {
             assertEquals(HttpStatus.OK, ansRes.getStatusCode());
             JsonNode ansJson = MAPPER.readTree(ansRes.getBody());
             assertFalse(ansJson.path("done").asBoolean(), "Turn " + i + " must not end early");
-            assertTrue(ansJson.path("question").asText().startsWith("Question "));
+            assertFalse(ansJson.path("question").asText().isBlank());
             assertEquals("okay", ansJson.path("reaction").asText());
             assertFalse(ansJson.has("closingMessage"));
             assertFalse(ansJson.has("review"));
@@ -419,6 +423,133 @@ class InterviewFlowIntegrationTest {
         long id = startJson.path("id").asLong();
         assertEquals("Frontend Developer", startJson.path("domain").asText());
         assertEquals("Frontend Developer", interviewRepository.findById(id).orElseThrow().getDomain());
+    }
+
+    @Test
+    void javaBackendTracksTopicsAvoidsRepeatsFallsBackOnProjectFailureAndReportsUncovered() throws Exception {
+        // Session 1 with clientId=user-abc-1
+        STUB_DONE_FLAG.set(false);
+        ResponseEntity<String> s1 = postJson(
+                "/api/interviews",
+                new StartRequest(SAMPLE_RESUME, "2 years", "Java Backend", "", "user-abc-1"),
+                "203.0.113.50");
+        assertEquals(HttpStatus.CREATED, s1.getStatusCode());
+        long id1 = MAPPER.readTree(s1.getBody()).path("id").asLong();
+
+        // Turn 1 -> next is Q2 (BANK slot: medium question from first topic)
+        JsonNode a1 = MAPPER.readTree(postJson("/api/interviews/" + id1 + "/answers", new AnswerRequest("Intro answer"), "203.0.113.50").getBody());
+        String q2Topic = a1.path("currentTopic").asText();
+        String q2Text = a1.path("question").asText();
+        assertFalse(q2Topic.isBlank());
+
+        // Turn 2 -> next is Q3 (PROJECT slot): simulate Gemini failure -> must fall back to JSON bank without stopping!
+        STUB_STATUS.set(503);
+        ResponseEntity<String> a2Res = postJson("/api/interviews/" + id1 + "/answers", new AnswerRequest("My Core Java answer"), "203.0.113.50");
+        STUB_STATUS.set(200);
+        assertEquals(HttpStatus.OK, a2Res.getStatusCode());
+        JsonNode a2 = MAPPER.readTree(a2Res.getBody());
+        assertFalse(a2.path("done").asBoolean());
+        assertFalse(a2.path("question").asText().isBlank());
+        assertFalse(q2Topic.equals(a2.path("currentTopic").asText()));
+
+        // Turn 3 was answered during the fallback; verify score stayed null (never 0)
+        Turn turn2 = turnRepository.findByInterviewIdOrderBySeqAsc(id1).get(1);
+        assertNull(turn2.getScore());
+
+        // Finish report now and verify uncoveredTopics + unscored turn exclusion
+        ResponseEntity<String> fin = restTemplate.postForEntity("/api/interviews/" + id1 + "/finish", null, String.class);
+        assertEquals(HttpStatus.OK, fin.getStatusCode());
+        JsonNode rep = MAPPER.readTree(fin.getBody());
+        assertTrue(rep.path("topicScores").isArray());
+        assertTrue(rep.path("weakTopics").isArray());
+        assertTrue(rep.path("uncoveredTopics").size() >= 19);
+        // Unscored turn2 topic must NOT appear in weakTopics as 0
+        for (JsonNode weak : rep.path("weakTopics")) {
+            assertFalse(q2Topic.equals(weak.asText()));
+        }
+
+        // Session 2 with same clientId must NOT repeat Session 1's Q2 bank question
+        ResponseEntity<String> s2 = postJson(
+                "/api/interviews",
+                new StartRequest(SAMPLE_RESUME, "2 years", "Java Backend", "", "user-abc-1"),
+                "203.0.113.51");
+        long id2 = MAPPER.readTree(s2.getBody()).path("id").asLong();
+        JsonNode s2a1 = MAPPER.readTree(postJson("/api/interviews/" + id2 + "/answers", new AnswerRequest("Intro again"), "203.0.113.51").getBody());
+        assertFalse(q2Text.equals(s2a1.path("question").asText()));
+    }
+
+    @Test
+    void singleTopicPracticeStaysOnSelectedTopicAndDomainsEndpointListsCatalog() throws Exception {
+        ResponseEntity<String> domainsRes = restTemplate.getForEntity("/api/domains", String.class);
+        assertEquals(HttpStatus.OK, domainsRes.getStatusCode());
+        JsonNode domains = MAPPER.readTree(domainsRes.getBody());
+        assertEquals(5, domains.size());
+        assertEquals("Java Backend", domains.get(0).path("name").asText());
+        assertTrue(domains.get(0).path("hasBank").asBoolean());
+        assertEquals(21, domains.get(0).path("topics").size());
+
+        STUB_DONE_FLAG.set(false);
+        ResponseEntity<String> startRes = postJson(
+                "/api/interviews",
+                new StartRequest(SAMPLE_RESUME, "Fresher", "Java Backend", "Spring Boot", "user-sb-1"),
+                "203.0.113.60");
+        assertEquals(HttpStatus.CREATED, startRes.getStatusCode());
+        JsonNode startJson = MAPPER.readTree(startRes.getBody());
+        long id = startJson.path("id").asLong();
+        assertEquals("Spring Boot", startJson.path("focusTopic").asText());
+
+        for (int i = 1; i <= 4; i++) {
+            JsonNode ans = MAPPER.readTree(postJson("/api/interviews/" + id + "/answers", new AnswerRequest("Answer " + i), "203.0.113.60").getBody());
+            assertEquals("Spring Boot", ans.path("currentTopic").asText());
+        }
+    }
+
+    @Test
+    void fullInterviewRotatesRoundsLimitsFollowUpToOneAndScoresByRound() throws Exception {
+        STUB_DONE_FLAG.set(true); // Must NOT stop early in continuous round mode!
+        STUB_FOLLOW_UP.set(false);
+
+        ResponseEntity<String> startRes = postJson(
+                "/api/interviews",
+                new StartRequest(SAMPLE_RESUME, "Fresher", "Java Backend", "", "user-full-1", "full"),
+                "203.0.113.70");
+        assertEquals(HttpStatus.CREATED, startRes.getStatusCode());
+        JsonNode start = MAPPER.readTree(startRes.getBody());
+        long id = start.path("id").asLong();
+        assertEquals("Introduction", start.path("round").asText());
+
+        List<String> expectedRounds = List.of(
+                "Project", "Project",
+                "Technical", "Technical", "Technical", "Technical",
+                "Behavioural", "HR",
+                "Project", "Project"
+        );
+        for (int i = 0; i < expectedRounds.size(); i++) {
+            // Trigger vague-answer follow-up on the first Project answer only — verify at most ONE follow-up!
+            if (i == 1) {
+                STUB_FOLLOW_UP.set(true);
+                JsonNode fu = MAPPER.readTree(postJson("/api/interviews/" + id + "/answers", new AnswerRequest("It was good"), "203.0.113.70").getBody());
+                assertFalse(fu.path("done").asBoolean());
+                assertTrue(fu.path("followUp").asBoolean());
+                assertEquals("Project", fu.path("round").asText());
+
+                // Second consecutive needsFollowUp=true MUST be ignored!
+                JsonNode afterFu = MAPPER.readTree(postJson("/api/interviews/" + id + "/answers", new AnswerRequest("Still short"), "203.0.113.70").getBody());
+                assertFalse(afterFu.path("done").asBoolean());
+                assertFalse(afterFu.path("followUp").asBoolean());
+                assertEquals(expectedRounds.get(i), afterFu.path("round").asText());
+                STUB_FOLLOW_UP.set(false);
+                continue;
+            }
+            JsonNode next = MAPPER.readTree(postJson("/api/interviews/" + id + "/answers", new AnswerRequest("Detailed answer " + i), "203.0.113.70").getBody());
+            assertFalse(next.path("done").asBoolean());
+            assertEquals(expectedRounds.get(i), next.path("round").asText(), "step " + i);
+        }
+
+        ResponseEntity<String> fin = restTemplate.postForEntity("/api/interviews/" + id + "/finish", null, String.class);
+        assertEquals(HttpStatus.OK, fin.getStatusCode());
+        JsonNode rep = MAPPER.readTree(fin.getBody());
+        assertTrue(rep.path("roundScores").size() >= 4);
     }
 
     private ResponseEntity<String> postJson(String path, Object payload, String clientIp) {

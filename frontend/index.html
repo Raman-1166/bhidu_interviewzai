@@ -88,6 +88,59 @@ progress{width:100%;height:4px;accent-color:var(--acc)}
 @media(max-width:460px){.how{grid-template-columns:1fr}}
 .band{border-top:1px solid var(--line);padding:20px 0 24px}
 header b{cursor:pointer}
+/* Scoped redesign for Prepare for your interview (#setup): dark charcoal + soft white, no glow/gradients */
+#setup{max-width:760px;margin:0 auto;padding:8px 0 40px;color:#f1f2f4;background:transparent}
+#setup h1{font-size:1.65rem;font-weight:600;color:#f1f2f4;margin:0 0 6px}
+#setup .setup-lead{color:#a1a7b3;margin:0 0 24px;font-size:15px}
+#setup .setup-back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:#a1a7b3;font-size:13px;font-weight:500;padding:4px 0;margin:0 0 28px;cursor:pointer;box-shadow:none;transform:none}
+#setup .setup-back:hover:not(:disabled){color:#f1f2f4;background:none;box-shadow:none;transform:none;text-decoration:underline}
+#setup .setup-back:focus-visible{outline:2px solid #f1f2f4;outline-offset:3px}
+#setup .setup-step{padding:24px 0;border-top:1px solid #2b2e34}
+#setup .setup-step-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#f1f2f4;margin:0 0 14px}
+#setup .setup-step-num{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid #3a3f47;border-radius:50%;font-size:12px;color:#d6d9df;flex-shrink:0}
+#setup .drop-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px 16px;background:#1c1e22;border:1px dashed #3f444e;border-radius:6px;text-align:center;cursor:pointer;color:#f1f2f4;transition:border-color .15s ease,background-color .15s ease}
+#setup .drop-zone:hover,#setup .drop-zone.dragover{border-color:#f1f2f4;background:#22252b}
+#setup .drop-zone:focus-visible{outline:2px solid #f1f2f4;outline-offset:2px}
+#setup .drop-zone strong{font-size:14px;font-weight:500;color:#f1f2f4}
+#setup .drop-zone small{font-size:12px;color:#a1a7b3}
+#setup .drop-zone .drop-file{font-size:13px;color:#f1f2f4;font-weight:500;margin-top:2px;word-break:break-word}
+#setup .setup-sublabel{display:block;font-size:13px;font-weight:400;color:#a1a7b3;margin:16px 0 6px}
+#setup textarea{height:120px;min-height:120px;background:#1c1e22;color:#f1f2f4;border:1px solid #333740;border-radius:6px;padding:10px 12px;font-size:14px;resize:vertical}
+#setup textarea::placeholder{color:#7d8492}
+#setup select{background:#1c1e22;color:#f1f2f4;border:1px solid #333740;border-radius:6px;padding:10px 12px;font-size:14px}
+#setup textarea:focus,#setup select:focus{outline:2px solid #f1f2f4;outline-offset:1px;border-color:#f1f2f4;box-shadow:none}
+#setup .setup-note{font-size:12px;color:#8e95a3;margin:8px 0 0}
+#setup #found{font-size:13px;color:#c7ccd6;margin:6px 0 0;min-height:0}
+#setup .setup-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#setup .setup-fields label{font-size:13px;font-weight:500;color:#d6d9df;margin:0 0 6px}
+#setup .setup-domain-note{font-size:12px;color:#a1a7b3;margin:8px 0 0}
+#setup .setup-mic-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#setup .setup-btn{margin:0;padding:10px 16px;font-size:14px;font-weight:500;border-radius:6px;background:#1c1e22;color:#f1f2f4;border:1px solid #3f444e;box-shadow:none;transform:none}
+#setup .setup-btn:hover:not(:disabled){background:#252830;border-color:#f1f2f4;box-shadow:none;transform:none}
+#setup .setup-btn:active:not(:disabled){transform:none;box-shadow:none}
+#setup .setup-btn:focus-visible{outline:2px solid #f1f2f4;outline-offset:2px}
+#setup .setup-btn:disabled{opacity:1;background:#181a1e;color:#787f8d;border-color:#2b2e34;cursor:not-allowed}
+#setup .mic-meter{margin-top:16px}
+#setup .mic-meter-head{display:flex;justify-content:space-between;font-size:12px;color:#a1a7b3;margin-bottom:6px}
+#setup .mic-track{width:100%;height:8px;background:#1c1e22;border:1px solid #2b2e34;border-radius:4px;overflow:hidden}
+#setup .mic-bar{height:100%;width:0%;background:#f1f2f4;border-radius:3px;transition:width .06s linear}
+#setup #msg{font-size:13px;color:#c7ccd6;margin:12px 0 0}
+#setup #aiStatus{font-size:12px;color:#a1a7b3;margin:6px 0 0}
+#setup .setup-footer{padding-top:24px;border-top:1px solid #2b2e34}
+#setup #start{display:block;width:100%;margin:0;padding:14px 20px;font-size:15px;font-weight:600;border-radius:6px;background:#f1f2f4;color:#141518;border:1px solid #f1f2f4;box-shadow:none;transform:none}
+#setup #start:hover:not(:disabled){background:#ffffff;border-color:#ffffff;box-shadow:none;transform:none}
+#setup #start:focus-visible{outline:2px solid #f1f2f4;outline-offset:3px}
+#setup #start:disabled{opacity:1;background:#23262c;color:#c7ccd6;border-color:#3a3f47;cursor:not-allowed}
+#setup #startHint{margin:10px 0 0;text-align:center;font-size:13px;color:#a1a7b3}
+@media(max-width:640px){
+ #setup .setup-fields{grid-template-columns:1fr}
+ #setup .setup-mic-actions{flex-direction:column;align-items:stretch}
+ #setup .setup-mic-actions .setup-btn{width:100%}
+ #setup .setup-step{padding:20px 0}
+}
+.topic-row{margin:10px 0}.topic-row-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;color:var(--ink)}.topic-row progress{height:6px}
+.round-badge{display:inline-block;margin:14px auto 0;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--mut);background:var(--card)}
+.round-badge-wrap{text-align:center}
 </style></head><body>
 <header><b id="brandHome" role="button" tabindex="0" title="Back to home">Bhidu</b></header>
 <main>
@@ -109,30 +162,60 @@ header b{cursor:pointer}
 <button class="go">Start mock interview</button></div>
 </section>
 <section id="setup" hidden>
-<div class="row"><button class="alt" id="backHome" style="margin:0">← Back to home</button></div>
-<h1>Prepare for your interview</h1><p>Add your resume, choose your experience and domain, allow your microphone, and answer aloud.</p>
-<div class="panel">
-<label for="file">Resume (PDF or TXT)</label><input id="file" type="file" accept=".pdf,.txt">
-<label for="resume">Or paste your resume text (you may remove your phone number and address)</label><textarea id="resume" rows="5"></textarea>
-<p id="found" class="hint" role="status"></p>
-<div class="grid">
-<div><label for="level">Experience</label><select id="level"><option>Fresher</option><option value="1 year">1 year</option><option value="2 years">2 years</option><option value="3 years">3 years</option><option value="4 years">4 years</option><option value="5 years">5 years</option><option value="6 years">6 years</option><option value="7 years">7 years</option><option value="8 years">8 years</option><option value="9 years">9 years</option><option value="10 years">10 years</option></select></div>
-<div><label for="domain">Domain</label><select id="domain"><option value="">Auto-detect from resume</option><option>Java Backend</option><option>Python Backend</option><option>Frontend Developer</option><option>Full Stack Developer</option><option>Data Analyst</option><option>Data Scientist / ML</option><option>DevOps / Cloud</option><option>Mobile / Android</option><option>QA / Testing</option><option>UI/UX Designer</option><option>Cybersecurity</option><option>Product Management</option><option>HR / General</option></select></div>
+<button type="button" class="setup-back" id="backHome">← Back to home</button>
+<h1>Prepare for your interview</h1>
+<p class="setup-lead">Add your resume, pick your domain, and check your microphone before starting.</p>
+
+<div class="setup-step">
+<h2 class="setup-step-title"><span class="setup-step-num">1</span>Your resume</h2>
+<input id="file" type="file" accept=".pdf,.txt" tabindex="-1" hidden>
+<div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-controls="file" aria-label="Upload resume PDF or TXT">
+<strong>Drop your resume here, or click to browse</strong>
+<small>PDF or TXT</small>
+<span id="fileName" class="drop-file" hidden></span>
 </div>
-<div>
-<button id="perm" class="alt">Allow microphone</button>
-<button class="alt" id="test" disabled>Test audio</button>
+<label for="resume" class="setup-sublabel">or paste text</label>
+<textarea id="resume" placeholder="Paste your skills, projects and experience"></textarea>
+<p class="setup-note">Remove your phone number and address before uploading or pasting.</p>
+<p id="found" role="status"></p>
+</div>
+
+<div class="setup-step">
+<h2 class="setup-step-title"><span class="setup-step-num">2</span>Experience and domain</h2>
+<div class="setup-fields">
+<div><label for="level">Experience</label><select id="level"><option>Fresher</option><option value="1 year">1 year</option><option value="2 years">2 years</option><option value="3 years">3 years</option><option value="4 years">4 years</option><option value="5 years">5 years</option><option value="6 years">6 years</option><option value="7 years">7 years</option><option value="8 years">8 years</option><option value="9 years">9 years</option><option value="10 years">10 years</option></select></div>
+<div><label for="domain">Domain</label><select id="domain"><option value="Java Backend">Java Backend</option><option value="Frontend">Frontend</option><option value="Python">Python</option><option value="Data Analyst">Data Analyst</option><option value="AI/ML">AI/ML</option></select></div>
+<div><label for="round">Interview round</label><select id="round"><option value="full">Full interview</option><option value="technical">Technical only</option><option value="project">Project only</option><option value="behavioural">Behavioural only</option><option value="hr">HR only</option></select></div>
+<div><label for="topic">Topic (optional)</label><select id="topic"><option value="">All topics</option></select></div>
+</div>
+<p id="domainNote" class="setup-domain-note" hidden></p>
+</div>
+
+<div class="setup-step">
+<h2 class="setup-step-title"><span class="setup-step-num">3</span>Microphone</h2>
+<div class="setup-mic-actions">
+<button type="button" id="perm" class="setup-btn">Allow microphone</button>
+<button type="button" id="test" class="setup-btn" disabled>Test audio</button>
+</div>
+<div id="micMeter" class="mic-meter" hidden>
+<div class="mic-meter-head"><span>Live sound level</span><span id="micLevelText">Quiet</span></div>
+<div class="mic-track"><div id="micBar" class="mic-bar"></div></div>
 </div>
 <p id="msg" role="status">Allow your microphone to test audio and start the interview.</p>
-<p id="aiStatus" class="hint" role="status">Connecting to Bhidu...</p>
-<button id="start" disabled>Start interview</button>
+<p id="aiStatus" role="status">Connecting to Bhidu...</p>
+</div>
+
+<div class="setup-footer">
+<button type="button" id="start" disabled>Start interview</button>
+<p id="startHint" role="status">Add your resume and allow your microphone</p>
 </div>
 </section>
 <section id="quiz" hidden>
 <div class="row quiz-top"><div class="quiz-meta"><b id="count"></b><span id="domainTag" class="hint" hidden></span></div><div class="quiz-meta"><b id="time"></b><button type="button" class="alt exit-btn" id="exitQuiz">Exit interview</button></div></div>
 <div class="tile bot-tile bot-solo" id="bot"><iframe id="avatarFrame" data-src="/bhidu-avatar.html?embed=1" title="Bhidu 3D avatar"></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
 <p id="warn" role="alert"></p>
-<p id="q" class="one-line" role="status" aria-live="polite"></p>
+<div class="round-badge-wrap"><span id="roundTag" class="round-badge" hidden></span></div>
+<p id="q" class="one-line" style="margin-top:10px" role="status" aria-live="polite"></p>
 </section>
 <section id="result" hidden><h1>Interview report</h1><div id="closingBox" class="panel review-box" role="status" hidden><small>Bhidu</small><p id="closingText"></p></div><div id="report" aria-live="polite"></div>
 <button id="retry" hidden>Generate report again</button><button class="alt" id="again">New interview</button></section>
@@ -146,7 +229,7 @@ if(window.pdfjsLib){
 }
 const $=id=>document.getElementById(id);
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false,micReady=false;
+let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false,micReady=false,domainCatalog=[],domainUserPicked=false,memoryClientId="",audioCtx=null,micAnalyser=null,micSource=null,micRaf=null;
 const avatarFrame=$("avatarFrame");
 function showAvatarFallback(){
  avatarReady=false;avatarFailed=true;
@@ -219,10 +302,105 @@ function showHome(){
  ["setup","quiz","result"].forEach(s=>{$(s).hidden=true});
  scrollTo(0,0);
 }
-const KEY="bhidu-resume",F=["resume","level","domain"];
+const KEY="bhidu-resume",CLIENT_KEY="bhidu-client-id",F=["resume","level","domain","topic","round"];
 try{localStorage.removeItem("mock-gemini-key")}catch(e){}
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)F.forEach(f=>{if(s[f])$(f).value=s[f]})}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(F.map(f=>[f,$(f).value]))))}catch(e){}};
+function getClientId(){
+ if(memoryClientId)return memoryClientId;
+ try{
+  const saved=localStorage.getItem(CLIENT_KEY);
+  if(saved&&/^[a-zA-Z0-9-]{8,64}$/.test(saved)){memoryClientId=saved;return saved}
+ }catch(e){}
+ const generated=(typeof crypto!=="undefined"&&crypto.randomUUID)?crypto.randomUUID():("bhidu-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12));
+ memoryClientId=generated;
+ try{localStorage.setItem(CLIENT_KEY,generated)}catch(e){}
+ return memoryClientId;
+}
+function updateStartState(){
+ const hasResume=$("resume").value.trim().length>=80;
+ const ready=hasResume&&micReady;
+ $("start").disabled=!ready;
+ const missing=[];
+ if(!hasResume)missing.push("Add your resume");
+ if(!micReady)missing.push("allow your microphone");
+ const hint=$("startHint");
+ if(ready){hint.textContent="";hint.hidden=true}
+ else{
+  const text=missing.length===2?"Add your resume and allow your microphone":(missing[0]==="allow your microphone"?"Allow your microphone":"Add your resume (at least 80 characters)");
+  hint.textContent=text;
+  hint.hidden=false;
+ }
+}
+function refreshTopicOptions(preferredTopic=""){
+ const sel=$("topic"),chosen=$("domain").value,round=$("round").value;
+ const entry=domainCatalog.find(d=>d.name===chosen);
+ sel.textContent="";
+ const allOpt=document.createElement("option");
+ allOpt.value="";
+ if(round==="project"||round==="behavioural"||round==="hr"){
+  allOpt.textContent="Not used for this round";
+  sel.append(allOpt);
+  sel.disabled=true;
+  return;
+ }
+ allOpt.textContent=(entry&&entry.hasBank)?"All topics":"All topics (full bank coming soon)";
+ sel.append(allOpt);
+ if(entry&&entry.hasBank&&Array.isArray(entry.topics)&&entry.topics.length){
+  entry.topics.forEach(t=>{
+   const opt=document.createElement("option");
+   opt.value=t;opt.textContent=t;
+   sel.append(opt);
+  });
+  sel.disabled=false;
+  if(preferredTopic&&entry.topics.includes(preferredTopic))sel.value=preferredTopic;
+ }else{
+  sel.disabled=true;
+ }
+}
+function preselectDomainFromResume(text){
+ if(domainUserPicked||!domainCatalog.length)return;
+ const lower=(text||"").toLowerCase();
+ if(lower.length<20){$("domainNote").hidden=true;return}
+ let best="",bestScore=0;
+ domainCatalog.forEach(d=>{
+  let score=0;
+  (d.keywords||[]).forEach(kw=>{
+   const safe=kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+   if(new RegExp("\\b"+safe+"\\b","i").test(lower))score+=kw.includes(" ")?3:2;
+  });
+  if(score>bestScore){bestScore=score;best=d.name}
+ });
+ if(bestScore>=2&&best){
+  $("domain").value=best;
+  refreshTopicOptions("");
+  $("domainNote").textContent="Pre-selected from your resume: "+best+".";
+  $("domainNote").hidden=false;
+ }
+}
+async function loadDomains(){
+ try{
+  const res=await fetch("/api/domains",{cache:"no-store"});
+  if(!res.ok)return;
+  const list=await res.json();
+  if(!Array.isArray(list)||!list.length)return;
+  const prevDomain=$("domain").value;
+  const prevTopic=$("topic").value;
+  domainCatalog=list;
+  const domSel=$("domain");
+  domSel.textContent="";
+  list.forEach(d=>{
+   const opt=document.createElement("option");
+   opt.value=d.name;
+   opt.textContent=d.hasBank?d.name:(d.name+" (coming soon)");
+   domSel.append(opt);
+  });
+  if(prevDomain&&list.some(d=>d.name===prevDomain))domSel.value=prevDomain;
+  refreshTopicOptions(prevTopic);
+  preselectDomainFromResume($("resume").value);
+ }catch(e){}
+}
+loadDomains();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function readError(res,data){
  return data?.message||data?.error?.message||(typeof data?.error==="string"?data.error:"")||("HTTP "+res.status);
@@ -284,13 +462,19 @@ function parts(text){
 function auto(){
  const t=$("resume").value.trim(),f=Object.keys(parts(t));
  $("found").textContent=t.length<80?"":(f.length?"Sections found: "+f.join(", ")+".":"Resume added.");
+ preselectDomainFromResume(t);
+ updateStartState();
  keep();
 }
 $("resume").oninput=auto;
 $("level").onchange=keep;
-$("domain").onchange=keep;
-$("file").onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
+$("domain").onchange=()=>{domainUserPicked=true;$("domainNote").hidden=true;refreshTopicOptions("");keep()};
+$("round").onchange=()=>{refreshTopicOptions($("topic").value);keep()};
+$("topic").onchange=keep;
+async function handleResumeFile(f){
+ if(!f)return;
+ $("fileName").textContent="Selected: "+f.name;
+ $("fileName").hidden=false;
  try{
   let t="";
   if(/\.pdf$/i.test(f.name)){
@@ -300,7 +484,16 @@ $("file").onchange=async e=>{
   $("resume").value=t.trim();
   auto();if(!t.trim())$("found").textContent="No text was found in this file. Please paste your resume text.";
  }catch(x){$("found").textContent="The file could not be read. Please paste your resume text."}
-};
+}
+$("file").onchange=e=>handleResumeFile(e.target.files[0]);
+const dropZone=$("dropZone");
+if(dropZone){
+ dropZone.onclick=()=>$("file").click();
+ dropZone.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+ ["dragenter","dragover"].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.add("dragover")}));
+ ["dragleave","drop"].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.remove("dragover")}));
+ dropZone.addEventListener("drop",e=>{const f=e.dataTransfer?.files?.[0];if(f)handleResumeFile(f)});
+}
 function say(text,done){
  let over=false;const end=()=>{if(over)return;over=true;$("bot").classList.remove("talk");bhiduTalk(false);done&&done()};
  try{
@@ -326,25 +519,62 @@ function listen(onText){
   try{rec.start()}catch(e){typing()}
  };go();
 }
+function stopMicMeter(){
+ if(micRaf){cancelAnimationFrame(micRaf);micRaf=null}
+ try{micSource?.disconnect()}catch(e){}micSource=null;
+ try{audioCtx?.close?.()}catch(e){}audioCtx=null;micAnalyser=null;
+ if($("micBar"))$("micBar").style.width="0%";
+ if($("micLevelText"))$("micLevelText").textContent="Quiet";
+ if($("micMeter"))$("micMeter").hidden=true;
+}
+function startMicMeter(s){
+ stopMicMeter();
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC||!s||!s.getAudioTracks().length)return;
+ try{
+  audioCtx=new AC();
+  micSource=audioCtx.createMediaStreamSource(s);
+  micAnalyser=audioCtx.createAnalyser();
+  micAnalyser.fftSize=256;
+  micSource.connect(micAnalyser);
+  const data=new Uint8Array(micAnalyser.frequencyBinCount);
+  $("micMeter").hidden=false;
+  const tick=()=>{
+   if(!micAnalyser||$("setup").hidden){return}
+   micAnalyser.getByteFrequencyData(data);
+   let sum=0;for(let i=0;i<data.length;i++)sum+=data[i];
+   const avg=sum/data.length;
+   const pct=Math.min(100,Math.round((avg/90)*100));
+   $("micBar").style.width=pct+"%";
+   $("micLevelText").textContent=pct>28?"Good":(pct>8?"Low":"Quiet");
+   micRaf=requestAnimationFrame(tick);
+  };
+  tick();
+ }catch(e){stopMicMeter()}
+}
 function bindMicTrack(s){
  const a=s?.getAudioTracks?.()[0];
  if(!a)return false;
  micReady=a.readyState==="live";
- $("test").disabled=$("start").disabled=!micReady;
- a.onended=()=>{micReady=false;$("test").disabled=$("start").disabled=true;if(!$("setup").hidden)$("msg").textContent="Microphone disconnected. Please allow your microphone again."};
+ $("test").disabled=!micReady;
+ updateStartState();
+ if(micReady)startMicMeter(s);
+ a.onended=()=>{micReady=false;stopMicMeter();$("test").disabled=true;updateStartState();if(!$("setup").hidden)$("msg").textContent="Microphone disconnected. Please allow your microphone again."};
  return micReady;
 }
 $("perm").onclick=async()=>{
  keep();
- stream&&stream.getTracks().forEach(t=>t.stop());stream=null;micReady=false;$("test").disabled=$("start").disabled=true;
+ stopMicMeter();
+ stream&&stream.getTracks().forEach(t=>t.stop());stream=null;micReady=false;$("test").disabled=true;updateStartState();
  try{
   const s=await navigator.mediaDevices.getUserMedia({audio:true});
   stream=s;
   if(!bindMicTrack(stream))throw new Error("No audio track");
-  $("msg").textContent="Microphone access granted. You can test your audio or start the interview.";
+  $("msg").textContent="Microphone access granted. Speak to check the live sound level bar.";
  }catch(err){
+  stopMicMeter();
   stream&&stream.getTracks().forEach(t=>t.stop());stream=null;micReady=false;
-  $("test").disabled=$("start").disabled=true;
+  $("test").disabled=true;updateStartState();
   $("msg").textContent="Microphone access is required to start the interview. Please allow your microphone and try again.";
  }
 };
@@ -393,16 +623,23 @@ function setQuestionText(text){
  el.textContent=text;
  el.classList.add("q-swap");
 }
+function setRoundBadge(round,isFollowUp){
+ const el=$("roundTag");
+ if(!round){el.hidden=true;el.textContent="";return}
+ el.textContent="Round: "+round+(isFollowUp?" (Follow-up)":"");
+ el.hidden=false;
+}
 async function startInterview(){
  const id=run;busy=true;nudged=false;spokenAnswer="";pendingAnswer=null;clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;
  $("count").textContent="Question 1";
  $("domainTag").hidden=true;$("domainTag").textContent="";
+ setRoundBadge("",false);
  $("q").textContent="Preparing Bhidu's opening question...";$("time").textContent="";
  try{
   const res=await fetch("/api/interviews",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({resumeText:resumeDraft,experience:$("level").value,domain:$("domain").value})
+   body:JSON.stringify({resumeText:resumeDraft,experience:$("level").value,domain:$("domain").value,focusTopic:$("topic").value,clientId:getClientId(),interviewRound:$("round").value})
   });
   const data=await res.json().catch(()=>({}));
   if(id!==run)return;
@@ -410,9 +647,10 @@ async function startInterview(){
   if(!data.id||!data.question)throw new Error("Invalid response from server when starting interview.");
   retryCount=0;interviewId=data.id;currentQuestion=data.question;n=1;
   if(data.domain){
-   $("domainTag").textContent="Domain: "+data.domain;
+   $("domainTag").textContent="Domain: "+data.domain+(data.focusTopic?" · "+data.focusTopic:"");
    $("domainTag").hidden=false;
   }
+  setRoundBadge(data.round||"",false);
   setQuestionText(currentQuestion);
   busy=false;
   bhiduReact("hello");
@@ -466,6 +704,7 @@ async function submitAnswer(){
   if(!data.question)throw new Error("Server did not return the next question.");
   n++;nudged=false;currentQuestion=data.question;
   $("count").textContent="Question "+n;
+  setRoundBadge(data.round||"",!!data.followUp);
   setQuestionText(currentQuestion);$("time").textContent="";
   busy=false;
   const nextNum=n;
@@ -481,7 +720,7 @@ async function submitAnswer(){
  }
 }
 function add(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-function release(keepSpeech=false){clearInterval(timer);clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;stopMic();if(!keepSpeech){bhiduTalk(false);try{speechSynthesis.cancel()}catch(e){}}stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
+function release(keepSpeech=false){clearInterval(timer);clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;stopMic();stopMicMeter();if(!keepSpeech){bhiduTalk(false);try{speechSynthesis.cancel()}catch(e){}}stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
 function addListPanel(title,items,parent,ordered=false){
  const c=add("div","",parent);c.className="panel";
  const h=add("h2",title,c);h.style.marginTop="0";
@@ -503,11 +742,44 @@ function renderReport(r,box){
  const ip=add("div","",box);ip.className="grid";
  addListPanel("Improvements",r.improvements,ip);
  addListPanel("Next steps",r.nextSteps,ip,true);
+ if(Array.isArray(r.roundScores)&&r.roundScores.length){
+  const rc=add("div","",box);rc.className="panel";
+  const rh=add("h2","Scores by round",rc);rh.style.marginTop="0";
+  r.roundScores.forEach(rs=>{
+   const row=add("div","",rc);row.className="topic-row";
+   const head=add("div","",row);head.className="topic-row-head";
+   add("span",rs.round+" ("+rs.questionsAsked+")",head);
+   add("b",rs.score+"/100",head);
+   const pr=document.createElement("progress");pr.max=100;pr.value=rs.score;row.append(pr);
+  });
+ }
+ if(Array.isArray(r.topicScores)&&r.topicScores.length){
+  const tc=add("div","",box);tc.className="panel";
+  const th=add("h2","Scores by topic",tc);th.style.marginTop="0";
+  r.topicScores.forEach(ts=>{
+   const row=add("div","",tc);row.className="topic-row";
+   const head=add("div","",row);head.className="topic-row-head";
+   add("span",ts.topic+" ("+ts.questionsAsked+")",head);
+   add("b",ts.score+"/100",head);
+   const pr=document.createElement("progress");pr.max=100;pr.value=ts.score;row.append(pr);
+  });
+ }
+ if((Array.isArray(r.weakTopics)&&r.weakTopics.length)||(Array.isArray(r.uncoveredTopics)&&r.uncoveredTopics.length)){
+  const tr=add("div","",box);tr.className="grid";
+  addListPanel("Weak topics",r.weakTopics,tr);
+  const uc=add("div","",tr);uc.className="panel";
+  const uh=add("h2","Topics not yet covered",uc);uh.style.marginTop="0";
+  if(!r.uncoveredTopics||!r.uncoveredTopics.length){add("p","All domain topics covered.",uc)}
+  else{const list=document.createElement("ul");list.style.margin="6px 0 0";list.style.paddingLeft="20px";r.uncoveredTopics.forEach(item=>add("li",item,list));uc.append(list)}
+ }
  (r.questions||[]).forEach((q,i)=>{
   const c=add("div","",box);c.className="panel";
-  add("b",(i+1)+". "+(q.question||""),c);
+  const tags=[q.round,q.topic&&q.topic!==q.round?q.topic:null].filter(Boolean);
+  const suffix=tags.length?" ("+tags.join(" · ")+")":"";
+  add("b",(i+1)+". "+(q.question||"")+suffix,c);
   add("p","Your answer: "+(q.answer||"-"),c);
-  add("p","Score: "+(q.score??"-")+"/10. "+(q.feedback||""),c);
+  const scoreLabel=(q.score===null||q.score===undefined)?"Unscored":(q.score+"/10");
+  add("p","Score: "+scoreLabel+". "+(q.feedback||""),c);
   add("p","Suggested answer: "+(q.better||"-"),c);
  });
  Array.from(box.children).forEach((el,i)=>{el.classList.add("report-in");el.style.animationDelay=Math.min(i*55,330)+"ms"});
@@ -548,7 +820,9 @@ function resetToHome(){
  if(avatarReady){try{avatarFrame.contentWindow?.bhiduReact?.("idle")}catch(e){}}
  $("closingBox").hidden=true;$("closingText").textContent="";
  $("domainTag").hidden=true;$("domainTag").textContent="";
- $("test").disabled=$("start").disabled=true;
+ setRoundBadge("",false);
+ $("test").disabled=true;
+ updateStartState();
  typed=false;
  $("msg").textContent="Allow your microphone to test audio and start the interview.";
  showHome();

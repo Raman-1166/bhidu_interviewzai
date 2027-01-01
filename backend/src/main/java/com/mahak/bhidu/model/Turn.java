@@ -43,13 +43,41 @@ public class Turn {
     @Column(length = 2000)
     private String gap;
 
+    @Column(length = 80)
+    private String topic;
+
+    @Column(name = "question_id", length = 80)
+    private String questionId;
+
+    @Column(length = 16)
+    private String difficulty;
+
+    @Column(length = 24)
+    private String round;
+
+    @Column(name = "is_follow_up")
+    private Boolean followUp;
+
     protected Turn() {
     }
 
     public Turn(Interview interview, int seq, String question) {
+        this(interview, seq, question, null, null, null, null, false);
+    }
+
+    public Turn(Interview interview, int seq, String question, String topic, String questionId, String difficulty) {
+        this(interview, seq, question, topic, questionId, difficulty, null, false);
+    }
+
+    public Turn(Interview interview, int seq, String question, String topic, String questionId, String difficulty, String round, boolean followUp) {
         this.interview = interview;
         this.seq = seq;
         this.question = question;
+        this.topic = topic;
+        this.questionId = questionId;
+        this.difficulty = difficulty;
+        this.round = round;
+        this.followUp = followUp;
     }
 
     public void recordEvaluation(String answer, int score, String feedback, String gap) {
@@ -57,6 +85,13 @@ public class Turn {
         this.score = score;
         this.feedback = feedback;
         this.gap = gap;
+    }
+
+    public void recordUnscoredAnswer(String answer) {
+        this.answer = answer;
+        this.score = null;
+        this.feedback = "";
+        this.gap = "";
     }
 
     public Long getId() {
@@ -89,5 +124,25 @@ public class Turn {
 
     public String getGap() {
         return gap;
+    }
+
+    public String getTopic() {
+        return topic;
+    }
+
+    public String getQuestionId() {
+        return questionId;
+    }
+
+    public String getDifficulty() {
+        return difficulty;
+    }
+
+    public String getRound() {
+        return round;
+    }
+
+    public boolean isFollowUp() {
+        return Boolean.TRUE.equals(followUp);
     }
 }
