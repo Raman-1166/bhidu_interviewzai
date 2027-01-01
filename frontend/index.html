@@ -344,7 +344,7 @@ function refreshTopicOptions(preferredTopic=""){
   sel.disabled=true;
   return;
  }
- allOpt.textContent=(entry&&entry.hasBank)?"All topics":"All topics (full bank coming soon)";
+ allOpt.textContent="All topics";
  sel.append(allOpt);
  if(entry&&entry.hasBank&&Array.isArray(entry.topics)&&entry.topics.length){
   entry.topics.forEach(t=>{
@@ -392,7 +392,7 @@ async function loadDomains(){
   list.forEach(d=>{
    const opt=document.createElement("option");
    opt.value=d.name;
-   opt.textContent=d.hasBank?d.name:(d.name+" (coming soon)");
+   opt.textContent=d.name;
    domSel.append(opt);
   });
   if(prevDomain&&list.some(d=>d.name===prevDomain))domSel.value=prevDomain;

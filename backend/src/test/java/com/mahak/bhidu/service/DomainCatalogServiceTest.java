@@ -33,7 +33,7 @@ class DomainCatalogServiceTest {
                 "Docker", "Git", "Testing"
         );
         assertEquals(expectedTopics, bank.topicNames());
-        assertEquals(84, bank.totalQuestions());
+        assertEquals(86, bank.totalQuestions());
 
         Set<String> ids = new HashSet<>();
         for (DomainCatalogService.TopicBank topic : bank.topics()) {
@@ -45,6 +45,75 @@ class DomainCatalogServiceTest {
                 assertFalse(q.text().isBlank());
             }
         }
+    }
+
+    @Test
+    void loadsAllFiveDomainsWithTwoPerDifficultyNoDuplicatesAndCommonQuestionsFirst() {
+        List<DomainCatalogService.DomainSummary> summaries = catalog.listSummaries();
+        assertEquals(5, summaries.size());
+        for (DomainCatalogService.DomainSummary s : summaries) {
+            assertTrue(s.hasBank(), s.name() + " must have a loaded bank");
+        }
+
+        Set<String> globalIds = new HashSet<>();
+        for (DomainCatalogService.TopicBank t : catalog.findBank("Java Backend").orElseThrow().topics()) {
+            for (DomainCatalogService.BankQuestion q : t.questions()) {
+                assertTrue(globalIds.add(q.id()), "Duplicate global id: " + q.id());
+            }
+        }
+        for (String domain : List.of("Frontend", "Python", "Data Analyst", "AI/ML")) {
+            DomainCatalogService.DomainBank bank = catalog.findBank(domain).orElseThrow();
+            Set<String> domainTexts = new HashSet<>();
+            for (DomainCatalogService.TopicBank topic : bank.topics()) {
+                long easy = topic.questions().stream().filter(q -> "easy".equals(q.difficulty())).count();
+                long medium = topic.questions().stream().filter(q -> "medium".equals(q.difficulty())).count();
+                long hard = topic.questions().stream().filter(q -> "hard".equals(q.difficulty())).count();
+                assertTrue(easy >= 2, domain + " / " + topic.name() + " needs >=2 easy");
+                assertTrue(medium >= 2, domain + " / " + topic.name() + " needs >=2 medium");
+                assertTrue(hard >= 2, domain + " / " + topic.name() + " needs >=2 hard");
+                for (DomainCatalogService.BankQuestion q : topic.questions()) {
+                    assertTrue(globalIds.add(q.id()), "Duplicate global id: " + q.id());
+                    assertTrue(domainTexts.add(DomainCatalogService.normalizeText(q.text())), "Duplicate text: " + q.text());
+                }
+            }
+        }
+
+        // Verify required common-question counts per domain
+        assertEquals(6, countCommon("Java Backend"));
+        assertEquals(5, countCommon("Frontend"));
+        assertEquals(5, countCommon("Python"));
+        assertEquals(5, countCommon("Data Analyst"));
+        assertEquals(5, countCommon("AI/ML"));
+
+        // Verify common questions come FIRST within each difficulty level even when located in later topics
+        DomainCatalogService.DomainBank fe = catalog.findBank("Frontend").orElseThrow();
+        var feFirstEasy = catalog.pickNextQuestion(fe, "", "Fresher", Set.of(), Set.of(), Set.of(), Set.of()).orElseThrow();
+        assertTrue(feFirstEasy.isCommon(), "Expected common easy Frontend question first, got: " + feFirstEasy.text());
+        assertEquals("easy", feFirstEasy.difficulty());
+
+        var feFirstMedium = catalog.pickNextQuestion(fe, "", "3 years", Set.of(), Set.of(), Set.of(), Set.of()).orElseThrow();
+        assertTrue(feFirstMedium.isCommon(), "Expected common medium Frontend question first, got: " + feFirstMedium.text());
+        assertEquals("medium", feFirstMedium.difficulty());
+
+        DomainCatalogService.DomainBank py = catalog.findBank("Python").orElseThrow();
+        var pyFirstHard = catalog.pickNextQuestion(py, "", "6 years", Set.of(), Set.of(), Set.of(), Set.of()).orElseThrow();
+        assertTrue(pyFirstHard.isCommon(), "Expected common hard Python question first, got: " + pyFirstHard.text());
+        assertEquals("hard", pyFirstHard.difficulty());
+
+        DomainCatalogService.DomainBank da = catalog.findBank("Data Analyst").orElseThrow();
+        var daFirstMedium = catalog.pickNextQuestion(da, "", "3 years", Set.of(), Set.of(), Set.of(), Set.of()).orElseThrow();
+        assertTrue(daFirstMedium.isCommon(), "Expected common medium Data Analyst question first, got: " + daFirstMedium.text());
+
+        DomainCatalogService.DomainBank ml = catalog.findBank("AI/ML").orElseThrow();
+        var mlFirstEasy = catalog.pickNextQuestion(ml, "", "Fresher", Set.of(), Set.of(), Set.of(), Set.of()).orElseThrow();
+        assertTrue(mlFirstEasy.isCommon(), "Expected common easy AI/ML question first, got: " + mlFirstEasy.text());
+    }
+
+    private long countCommon(String domain) {
+        return catalog.findBank(domain).orElseThrow().topics().stream()
+                .flatMap(t -> t.questions().stream())
+                .filter(DomainCatalogService.BankQuestion::isCommon)
+                .count();
     }
 
     @Test
@@ -82,6 +151,9 @@ class DomainCatalogServiceTest {
         var sb2 = catalog.pickNextQuestion(bank, "Spring Boot", "6 years", Set.of(sb1.id()), Set.of(), Set.of(DomainCatalogService.normalizeText(sb1.text())), Set.of()).orElseThrow();
         assertEquals("Spring Boot", sb2.topic());
         assertFalse(sb1.id().equals(sb2.id()));
+
+        // Common question in a later topic is picked before non-common easy questions in Core Java
+        assertTrue(q1.isCommon(), "First easy Java Backend question must be tagged common, got: " + q1.text());
     }
 
     @Test

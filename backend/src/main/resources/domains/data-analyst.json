@@ -1,0 +1,153 @@
+{
+  "id": "data-analyst",
+  "name": "Data Analyst",
+  "keywords": [
+    "data analyst", "sql", "excel", "power bi", "tableau", "pandas",
+    "numpy", "dashboard", "kpi", "analytics", "statistics", "a/b testing",
+    "looker", "dax", "pivot table", "visualization"
+  ],
+  "frameworks": [
+    "SQL",
+    "Excel",
+    "Power BI",
+    "Tableau",
+    "Pandas",
+    "NumPy",
+    "Matplotlib",
+    "Seaborn"
+  ],
+  "topics": [
+    {
+      "name": "SQL Fundamentals",
+      "keywords": ["sql", "where", "having", "group by", "distinct", "null", "case when", "order of execution"],
+      "questions": [
+        { "id": "da-sql-1", "difficulty": "easy", "tags": ["common"], "text": "What is the difference between WHERE and HAVING?" },
+        { "id": "da-sql-2", "difficulty": "easy", "text": "What is the difference between COUNT(*), COUNT(column), and COUNT(DISTINCT column)?" },
+        { "id": "da-sql-3", "difficulty": "medium", "text": "In what logical order does SQL execute SELECT, FROM, WHERE, GROUP BY, HAVING, and ORDER BY?" },
+        { "id": "da-sql-4", "difficulty": "medium", "text": "How do you handle NULL values in filters and aggregations, and why does col = NULL fail?" },
+        { "id": "da-sql-5", "difficulty": "hard", "text": "How would you use CTEs and conditional aggregation with CASE WHEN to build a funnel summary in one query?" },
+        { "id": "da-sql-6", "difficulty": "hard", "text": "How do you spot and optimize a slow analytical query scanning millions of rows?" }
+      ]
+    },
+    {
+      "name": "Joins/Window Functions",
+      "keywords": ["join", "inner join", "left join", "window function", "rank", "dense_rank", "row_number", "lag", "lead"],
+      "questions": [
+        { "id": "da-jw-1", "difficulty": "easy", "tags": ["common"], "text": "Explain the types of SQL joins." },
+        { "id": "da-jw-2", "difficulty": "easy", "text": "What is the difference between UNION and UNION ALL?" },
+        { "id": "da-jw-3", "difficulty": "medium", "tags": ["common"], "text": "What is the difference between RANK and DENSE_RANK?" },
+        { "id": "da-jw-4", "difficulty": "medium", "text": "How is a window function different from GROUP BY when calculating running totals?" },
+        { "id": "da-jw-5", "difficulty": "hard", "text": "How would you use LAG or LEAD to compute month-over-month retention or detect inactive customer gaps?" },
+        { "id": "da-jw-6", "difficulty": "hard", "text": "How can an unintended many-to-many join inflate revenue sums, and how do you catch it before reporting?" }
+      ]
+    },
+    {
+      "name": "Data Cleaning",
+      "keywords": ["missing values", "null", "duplicate", "outlier", "imputation", "normalization", "data quality"],
+      "questions": [
+        { "id": "da-clean-1", "difficulty": "easy", "text": "How do you find and remove duplicate rows safely in SQL or Pandas?" },
+        { "id": "da-clean-2", "difficulty": "easy", "text": "Why do inconsistent date formats, casing, and trailing spaces break joins and reports?" },
+        { "id": "da-clean-3", "difficulty": "medium", "tags": ["common"], "text": "How do you handle missing values?" },
+        { "id": "da-clean-4", "difficulty": "medium", "text": "How do you distinguish a genuine business outlier from a data-entry error?" },
+        { "id": "da-clean-5", "difficulty": "hard", "text": "What automated data quality checks would you put in place before feeding a dashboard?" },
+        { "id": "da-clean-6", "difficulty": "hard", "text": "When can dropping missing rows introduce survivorship or selection bias in your conclusions?" }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "keywords": ["mean", "median", "mode", "variance", "correlation", "p-value", "distribution", "percentile"],
+      "questions": [
+        { "id": "da-stat-1", "difficulty": "easy", "text": "When is the median a better summary than the mean?" },
+        { "id": "da-stat-2", "difficulty": "easy", "text": "Why does correlation not imply causation? Give a simple example." },
+        { "id": "da-stat-3", "difficulty": "medium", "text": "What do standard deviation and interquartile range (IQR) tell you about a dataset?" },
+        { "id": "da-stat-4", "difficulty": "medium", "text": "Explain what a p-value and a confidence interval mean in plain business English." },
+        { "id": "da-stat-5", "difficulty": "hard", "text": "What is Simpson's paradox, and how can aggregating segments reverse an apparent trend?" },
+        { "id": "da-stat-6", "difficulty": "hard", "text": "How do you analyze heavily skewed metrics like revenue per user without letting whales distort decisions?" }
+      ]
+    },
+    {
+      "name": "Excel",
+      "keywords": ["excel", "xlookup", "vlookup", "index match", "pivot table", "sumifs", "power query", "formula"],
+      "questions": [
+        { "id": "da-xl-1", "difficulty": "easy", "text": "What is a Pivot Table, and when is it faster than writing formulas?" },
+        { "id": "da-xl-2", "difficulty": "easy", "text": "What is the difference between relative ($A1, A$1) and absolute ($A$1) cell references?" },
+        { "id": "da-xl-3", "difficulty": "medium", "text": "Why is XLOOKUP or INDEX/MATCH preferred over VLOOKUP?" },
+        { "id": "da-xl-4", "difficulty": "medium", "text": "How do SUMIFS and COUNTIFS work with multiple criteria and date ranges?" },
+        { "id": "da-xl-5", "difficulty": "hard", "text": "How do you use Power Query to replace manual weekly copy-paste cleaning in Excel?" },
+        { "id": "da-xl-6", "difficulty": "hard", "text": "How do you audit and safeguard a complex spreadsheet model against silent formula errors?" }
+      ]
+    },
+    {
+      "name": "Power BI/Tableau",
+      "keywords": ["power bi", "tableau", "dax", "star schema", "slicer", "drill-through", "lod", "relationship"],
+      "questions": [
+        { "id": "da-bi-1", "difficulty": "easy", "text": "What is the difference between a bar chart, line chart, and histogram, and when do you use each?" },
+        { "id": "da-bi-2", "difficulty": "easy", "text": "What is the difference between a measure and a calculated column in Power BI or Tableau?" },
+        { "id": "da-bi-3", "difficulty": "medium", "text": "Why is a star schema data model better than one wide flat table in BI tools?" },
+        { "id": "da-bi-4", "difficulty": "medium", "text": "Explain filter context in Power BI DAX CALCULATE or Tableau LOD expressions." },
+        { "id": "da-bi-5", "difficulty": "hard", "text": "How would you diagnose and fix a slow Power BI or Tableau dashboard with millions of rows?" },
+        { "id": "da-bi-6", "difficulty": "hard", "text": "How do you design row-level security and incremental refresh for executive dashboards?" }
+      ]
+    },
+    {
+      "name": "Python/Pandas",
+      "keywords": ["pandas", "dataframe", "groupby", "merge", "loc", "iloc", "vectorization", "numpy"],
+      "questions": [
+        { "id": "da-pd-1", "difficulty": "easy", "text": "What is the difference between .loc and .iloc in Pandas?" },
+        { "id": "da-pd-2", "difficulty": "easy", "text": "How do you filter rows and group data to compute averages in Pandas?" },
+        { "id": "da-pd-3", "difficulty": "medium", "text": "How does pd.merge differ from pd.concat, and how do you avoid unexpected duplicate rows?" },
+        { "id": "da-pd-4", "difficulty": "medium", "text": "Why are vectorized Pandas or NumPy operations much faster than iterating with iterrows()?" },
+        { "id": "da-pd-5", "difficulty": "hard", "text": "How do you process a multi-gigabyte CSV file in Pandas without running out of memory?" },
+        { "id": "da-pd-6", "difficulty": "hard", "text": "How do you reshape wide tables to tidy long format and compute rolling 7-day metrics cleanly?" }
+      ]
+    },
+    {
+      "name": "Exploratory Analysis",
+      "keywords": ["eda", "root cause", "anomaly", "segmentation", "cohort", "seasonality", "investigation"],
+      "questions": [
+        { "id": "da-eda-1", "difficulty": "easy", "text": "What are the first five checks you run when you receive an unfamiliar dataset?" },
+        { "id": "da-eda-2", "difficulty": "easy", "text": "Why is segmenting metrics by region, channel, or device important during EDA?" },
+        { "id": "da-eda-3", "difficulty": "medium", "text": "How do you check whether a sudden spike or drop is seasonality versus a real change?" },
+        { "id": "da-eda-4", "difficulty": "medium", "text": "How do you build a cohort analysis table to see whether new users retain better over time?" },
+        { "id": "da-eda-5", "difficulty": "hard", "tags": ["common"], "text": "Sales dropped last month. How would you investigate?" },
+        { "id": "da-eda-6", "difficulty": "hard", "text": "Conversion rate fell while traffic doubled. Walk through how you would isolate mix shift versus UX bugs." }
+      ]
+    },
+    {
+      "name": "Metrics/KPIs",
+      "keywords": ["kpi", "metric", "north star", "retention", "churn", "arpu", "ltv", "cac", "guardrail"],
+      "questions": [
+        { "id": "da-kpi-1", "difficulty": "easy", "text": "What is the difference between a metric and a Key Performance Indicator (KPI)?" },
+        { "id": "da-kpi-2", "difficulty": "easy", "text": "What is a vanity metric? Give one example and a better alternative." },
+        { "id": "da-kpi-3", "difficulty": "medium", "text": "How would you define daily active users, churn rate, and retention rate precisely for a SaaS app?" },
+        { "id": "da-kpi-4", "difficulty": "medium", "text": "What are guardrail metrics, and why pair them with your primary business KPI?" },
+        { "id": "da-kpi-5", "difficulty": "hard", "text": "How do you handle conflicting KPI definitions across sales, finance, and product teams?" },
+        { "id": "da-kpi-6", "difficulty": "hard", "text": "Design a North Star metric and supporting driver tree for an e-commerce checkout team." }
+      ]
+    },
+    {
+      "name": "A/B Testing",
+      "keywords": ["a/b test", "experiment", "hypothesis", "sample size", "power", "significance", "novelty", "srm"],
+      "questions": [
+        { "id": "da-ab-1", "difficulty": "easy", "text": "What are the control group, treatment group, and null hypothesis in an A/B test?" },
+        { "id": "da-ab-2", "difficulty": "easy", "text": "Why do we randomize users before running an A/B test?" },
+        { "id": "da-ab-3", "difficulty": "medium", "text": "What factors determine the required sample size and run duration of an experiment?" },
+        { "id": "da-ab-4", "difficulty": "medium", "text": "What is the difference between statistical significance and practical business significance?" },
+        { "id": "da-ab-5", "difficulty": "hard", "text": "Why is peeking at p-values daily and stopping an experiment early dangerous?" },
+        { "id": "da-ab-6", "difficulty": "hard", "text": "What is sample ratio mismatch (SRM), and how would you debug it before trusting test results?" }
+      ]
+    },
+    {
+      "name": "Business Communication",
+      "keywords": ["storytelling", "stakeholder", "recommendation", "dashboard", "executive", "ambiguity"],
+      "questions": [
+        { "id": "da-comm-1", "difficulty": "easy", "text": "How do you tailor a data presentation differently for engineers versus non-technical managers?" },
+        { "id": "da-comm-2", "difficulty": "easy", "text": "What makes a dashboard cluttered versus easy to act on in five seconds?" },
+        { "id": "da-comm-3", "difficulty": "medium", "text": "How do you clarify a vague request like 'Pull me some user engagement numbers'?" },
+        { "id": "da-comm-4", "difficulty": "medium", "text": "How do you present uncertainty or caveats in your analysis without losing credibility?" },
+        { "id": "da-comm-5", "difficulty": "hard", "text": "Tell me how you would push back respectfully when a stakeholder asks for data only to confirm a preset opinion." },
+        { "id": "da-comm-6", "difficulty": "hard", "text": "Walk through turning a messy business question into a metric framework, recommendation, and measured follow-up." }
+      ]
+    }
+  ]
+}

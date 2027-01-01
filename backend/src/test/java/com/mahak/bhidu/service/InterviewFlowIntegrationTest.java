@@ -420,8 +420,26 @@ class InterviewFlowIntegrationTest {
         assertEquals(HttpStatus.CREATED, startRes.getStatusCode());
         JsonNode startJson = MAPPER.readTree(startRes.getBody());
         long id = startJson.path("id").asLong();
-        assertEquals("Frontend Developer", startJson.path("domain").asText());
-        assertEquals("Frontend Developer", interviewRepository.findById(id).orElseThrow().getDomain());
+        // Now that frontend.json exists, "Frontend Developer" canonicalizes cleanly to the "Frontend" bank.
+        assertEquals("Frontend", startJson.path("domain").asText());
+        assertEquals("Frontend", interviewRepository.findById(id).orElseThrow().getDomain());
+
+        // Start one interview in each of the 5 banked domains with full mode (0 AI calls on Q1) and check Technical common-first Q1.
+        int callsBefore = GEMINI_CALLS.get();
+        List<String> allDomains = List.of("Java Backend", "Frontend", "Python", "Data Analyst", "AI/ML");
+        for (int i = 0; i < allDomains.size(); i++) {
+            String domain = allDomains.get(i);
+            ResponseEntity<String> res = postJson(
+                    "/api/interviews",
+                    new StartRequest(SAMPLE_RESUME, "Fresher", domain, "", "all-dom-" + i, "full"),
+                    "203.0.113." + (80 + i));
+            assertEquals(HttpStatus.CREATED, res.getStatusCode(), domain);
+            JsonNode j = MAPPER.readTree(res.getBody());
+            assertEquals(domain, j.path("domain").asText());
+            assertEquals("Introduction", j.path("round").asText());
+            assertFalse(j.path("question").asText().isBlank());
+        }
+        assertEquals(callsBefore, GEMINI_CALLS.get());
     }
 
     @Test
@@ -492,8 +510,11 @@ class InterviewFlowIntegrationTest {
         assertEquals(HttpStatus.OK, domainsRes.getStatusCode());
         JsonNode domains = MAPPER.readTree(domainsRes.getBody());
         assertEquals(5, domains.size());
+        for (int i = 0; i < 5; i++) {
+            assertTrue(domains.get(i).path("hasBank").asBoolean(), domains.get(i).path("name").asText() + " should have bank");
+            assertTrue(domains.get(i).path("topics").size() >= 11);
+        }
         assertEquals("Java Backend", domains.get(0).path("name").asText());
-        assertTrue(domains.get(0).path("hasBank").asBoolean());
         assertEquals(21, domains.get(0).path("topics").size());
 
         STUB_DONE_FLAG.set(false);

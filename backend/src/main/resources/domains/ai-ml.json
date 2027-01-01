@@ -1,0 +1,153 @@
+{
+  "id": "ai-ml",
+  "name": "AI/ML",
+  "keywords": [
+    "machine learning", "deep learning", "ai", "ml", "pytorch", "tensorflow",
+    "scikit-learn", "nlp", "llm", "transformer", "rag", "neural network",
+    "mlops", "embeddings", "vector database", "fine-tuning"
+  ],
+  "frameworks": [
+    "PyTorch",
+    "TensorFlow",
+    "Scikit-learn",
+    "Hugging Face Transformers",
+    "LangChain",
+    "FAISS",
+    "MLflow",
+    "FastAPI"
+  ],
+  "topics": [
+    {
+      "name": "Math/Statistics",
+      "keywords": ["probability", "bayes", "matrix", "eigenvalue", "gradient", "loss", "entropy", "dot product"],
+      "questions": [
+        { "id": "ml-math-1", "difficulty": "easy", "text": "What does a dot product measure geometrically between two vectors?" },
+        { "id": "ml-math-2", "difficulty": "easy", "text": "What is conditional probability, and give a simple Bayes' theorem intuition?" },
+        { "id": "ml-math-3", "difficulty": "medium", "text": "Why does gradient descent move in the opposite direction of the gradient?" },
+        { "id": "ml-math-4", "difficulty": "medium", "text": "What is the intuition behind cross-entropy loss compared to mean squared error?" },
+        { "id": "ml-math-5", "difficulty": "hard", "text": "How do eigenvalues and covariance matrices power dimensionality reduction like PCA?" },
+        { "id": "ml-math-6", "difficulty": "hard", "text": "Why do vanishing or exploding gradients happen when multiplying Jacobians through deep layers?" }
+      ]
+    },
+    {
+      "name": "Data Preprocessing",
+      "keywords": ["scaling", "normalization", "imbalanced", "smote", "leakage", "split", "missing values"],
+      "questions": [
+        { "id": "ml-prep-1", "difficulty": "easy", "text": "Why do we split data into train, validation, and test sets?" },
+        { "id": "ml-prep-2", "difficulty": "easy", "text": "Why is feature scaling important for KNN and gradient descent, but less so for decision trees?" },
+        { "id": "ml-prep-3", "difficulty": "medium", "tags": ["common"], "text": "How do you handle imbalanced data?" },
+        { "id": "ml-prep-4", "difficulty": "medium", "text": "What is data leakage, and how can fitting a scaler before splitting inflate test accuracy?" },
+        { "id": "ml-prep-5", "difficulty": "hard", "text": "When should you use time-based or grouped splits instead of random k-fold cross-validation?" },
+        { "id": "ml-prep-6", "difficulty": "hard", "text": "How do you safely handle missing data, rare categories, and outliers inside a production preprocessing pipeline?" }
+      ]
+    },
+    {
+      "name": "Supervised Learning",
+      "keywords": ["regression", "classification", "overfitting", "underfitting", "bias", "variance", "random forest", "xgboost"],
+      "questions": [
+        { "id": "ml-sup-1", "difficulty": "easy", "tags": ["common"], "text": "What is overfitting, and how do you reduce it?" },
+        { "id": "ml-sup-2", "difficulty": "easy", "text": "What is the difference between regression and classification?" },
+        { "id": "ml-sup-3", "difficulty": "medium", "tags": ["common"], "text": "Explain the bias-variance trade-off." },
+        { "id": "ml-sup-4", "difficulty": "medium", "text": "How do bagging (Random Forest) and boosting (XGBoost) reduce errors differently?" },
+        { "id": "ml-sup-5", "difficulty": "hard", "text": "Compare L1 (Lasso) and L2 (Ridge) regularization geometrically and in terms of feature sparsity." },
+        { "id": "ml-sup-6", "difficulty": "hard", "text": "How do you diagnose and fix a tree ensemble that performs strongly offline but generalizes poorly to new regions?" }
+      ]
+    },
+    {
+      "name": "Unsupervised Learning",
+      "keywords": ["clustering", "kmeans", "dbscan", "pca", "dimensionality", "elbow", "silhouette", "anomaly"],
+      "questions": [
+        { "id": "ml-unsup-1", "difficulty": "easy", "text": "What is the difference between supervised and unsupervised learning?" },
+        { "id": "ml-unsup-2", "difficulty": "easy", "text": "Walk through how K-Means clustering works step by step." },
+        { "id": "ml-unsup-3", "difficulty": "medium", "text": "How do you choose the number of clusters K using the elbow method or silhouette score?" },
+        { "id": "ml-unsup-4", "difficulty": "medium", "text": "When is DBSCAN a better choice than K-Means?" },
+        { "id": "ml-unsup-5", "difficulty": "hard", "text": "What are the limitations of PCA for nonlinear structure compared to UMAP or t-SNE, and why avoid clustering on t-SNE output?" },
+        { "id": "ml-unsup-6", "difficulty": "hard", "text": "How would you design an unsupervised anomaly detection pipeline for transaction fraud with few labels?" }
+      ]
+    },
+    {
+      "name": "Evaluation Metrics",
+      "keywords": ["precision", "recall", "f1", "accuracy", "roc", "auc", "confusion matrix", "rmse", "mae"],
+      "questions": [
+        { "id": "ml-eval-1", "difficulty": "easy", "tags": ["common"], "text": "What is the difference between precision and recall?" },
+        { "id": "ml-eval-2", "difficulty": "easy", "text": "Why can accuracy be misleading on an imbalanced classification problem?" },
+        { "id": "ml-eval-3", "difficulty": "medium", "text": "Compare MAE, MSE, and RMSE for regression, and when each penalty fits best." },
+        { "id": "ml-eval-4", "difficulty": "medium", "text": "What is the difference between ROC-AUC and PR-AUC when positive cases are rare?" },
+        { "id": "ml-eval-5", "difficulty": "hard", "text": "How do you choose a classification probability threshold based on false-positive versus false-negative business cost?" },
+        { "id": "ml-eval-6", "difficulty": "hard", "text": "How do you evaluate ranking systems or probability calibration beyond a single F1 number?" }
+      ]
+    },
+    {
+      "name": "Feature Engineering",
+      "keywords": ["feature", "encoding", "one-hot", "target encoding", "interaction", "selection", "shap"],
+      "questions": [
+        { "id": "ml-feat-1", "difficulty": "easy", "text": "What is the difference between one-hot encoding and ordinal encoding?" },
+        { "id": "ml-feat-2", "difficulty": "easy", "text": "Why can removing redundant or constant features help a model?" },
+        { "id": "ml-feat-3", "difficulty": "medium", "text": "How do you encode high-cardinality categorical columns like ZIP code without exploding dimensionality?" },
+        { "id": "ml-feat-4", "difficulty": "medium", "text": "How do you create useful cyclical features for time columns like hour of day or month?" },
+        { "id": "ml-feat-5", "difficulty": "hard", "text": "How do you apply target encoding safely inside cross-validation without leaking the label?" },
+        { "id": "ml-feat-6", "difficulty": "hard", "text": "How do permutation importance and SHAP values help debug surprising model predictions?" }
+      ]
+    },
+    {
+      "name": "Neural Networks/DL",
+      "keywords": ["neural network", "backprop", "relu", "dropout", "batchnorm", "cnn", "optimizer", "adam"],
+      "questions": [
+        { "id": "ml-dl-1", "difficulty": "easy", "text": "Why do neural networks need nonlinear activation functions like ReLU?" },
+        { "id": "ml-dl-2", "difficulty": "easy", "text": "What is backpropagation at a high level?" },
+        { "id": "ml-dl-3", "difficulty": "medium", "text": "How do Dropout and Batch Normalization help train deep networks?" },
+        { "id": "ml-dl-4", "difficulty": "medium", "text": "What is the difference between SGD with momentum and the Adam optimizer?" },
+        { "id": "ml-dl-5", "difficulty": "hard", "text": "Why do residual skip connections allow much deeper networks to train effectively?" },
+        { "id": "ml-dl-6", "difficulty": "hard", "text": "How would you debug a deep learning model whose training loss stays completely flat?" }
+      ]
+    },
+    {
+      "name": "NLP/Transformers",
+      "keywords": ["nlp", "tokenization", "embedding", "transformer", "attention", "bert", "gpt", "context window"],
+      "questions": [
+        { "id": "ml-nlp-1", "difficulty": "easy", "text": "What are text tokenization and word or subword embeddings?" },
+        { "id": "ml-nlp-2", "difficulty": "easy", "text": "How does cosine similarity compare two text embeddings?" },
+        { "id": "ml-nlp-3", "difficulty": "medium", "text": "Why did self-attention replace RNNs for most sequence modeling tasks?" },
+        { "id": "ml-nlp-4", "difficulty": "medium", "text": "Explain query, key, and value (Q, K, V) in scaled dot-product attention." },
+        { "id": "ml-nlp-5", "difficulty": "hard", "text": "Compare encoder-only (BERT), decoder-only (GPT), and encoder-decoder transformer architectures." },
+        { "id": "ml-nlp-6", "difficulty": "hard", "text": "Why does standard self-attention scale quadratically with sequence length, and what techniques reduce that cost?" }
+      ]
+    },
+    {
+      "name": "LLMs/RAG",
+      "keywords": ["llm", "rag", "hallucination", "chunking", "rerank", "prompt", "fine-tuning", "lora", "eval"],
+      "questions": [
+        { "id": "ml-llm-1", "difficulty": "easy", "text": "What is a hallucination in an LLM, and why does it happen?" },
+        { "id": "ml-llm-2", "difficulty": "easy", "text": "How does temperature affect the output of a language model?" },
+        { "id": "ml-llm-3", "difficulty": "medium", "tags": ["common"], "text": "How does RAG work?" },
+        { "id": "ml-llm-4", "difficulty": "medium", "text": "When should you use prompting or RAG instead of fine-tuning an LLM?" },
+        { "id": "ml-llm-5", "difficulty": "hard", "text": "How do chunk size, hybrid BM25 plus vector search, and reranking improve RAG answer accuracy?" },
+        { "id": "ml-llm-6", "difficulty": "hard", "text": "How do you evaluate a RAG application systematically for retrieval recall, faithfulness, and prompt injection risks?" }
+      ]
+    },
+    {
+      "name": "MLOps/Deployment",
+      "keywords": ["mlops", "deployment", "drift", "latency", "quantization", "mlflow", "monitoring", "shadow"],
+      "questions": [
+        { "id": "ml-ops-1", "difficulty": "easy", "text": "What is the difference between batch inference and real-time online inference?" },
+        { "id": "ml-ops-2", "difficulty": "easy", "text": "Why should you version datasets, code, and model artifacts together?" },
+        { "id": "ml-ops-3", "difficulty": "medium", "text": "What is the difference between data drift and concept drift in production?" },
+        { "id": "ml-ops-4", "difficulty": "medium", "text": "How do you monitor model quality in production when ground-truth labels arrive weeks later?" },
+        { "id": "ml-ops-5", "difficulty": "hard", "text": "How do shadow deployments and canary rollouts reduce risk when promoting a new model?" },
+        { "id": "ml-ops-6", "difficulty": "hard", "text": "What trade-offs come with quantization, batching, and caching when cutting GPU inference latency and cost?" }
+      ]
+    },
+    {
+      "name": "Python/PyTorch/Scikit-learn",
+      "keywords": ["pytorch", "scikit-learn", "pipeline", "dataloader", "no_grad", "eval", "numpy", "broadcasting"],
+      "questions": [
+        { "id": "ml-code-1", "difficulty": "easy", "text": "Why do we call model.eval() and torch.no_grad() during PyTorch inference?" },
+        { "id": "ml-code-2", "difficulty": "easy", "text": "Why should you wrap preprocessing and the estimator inside a Scikit-learn Pipeline?" },
+        { "id": "ml-code-3", "difficulty": "medium", "text": "In PyTorch, what happens if you forget optimizer.zero_grad() inside the training loop?" },
+        { "id": "ml-code-4", "difficulty": "medium", "text": "How does NumPy broadcasting work, and how can it silently create huge unintended matrices?" },
+        { "id": "ml-code-5", "difficulty": "hard", "text": "How do you diagnose a GPU utilization bottleneck caused by PyTorch DataLoader workers or CPU preprocessing?" },
+        { "id": "ml-code-6", "difficulty": "hard", "text": "How do you make ML training runs reproducible across random seeds, DataLoader shuffling, and library versions?" }
+      ]
+    }
+  ]
+}

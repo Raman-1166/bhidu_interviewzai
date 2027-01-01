@@ -1,0 +1,166 @@
+{
+  "id": "frontend",
+  "name": "Frontend",
+  "keywords": [
+    "frontend", "html", "css", "javascript", "typescript", "react",
+    "next.js", "vue", "angular", "tailwind", "redux", "dom",
+    "webpack", "vite", "accessibility", "jest", "playwright", "cypress"
+  ],
+  "frameworks": [
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Tailwind CSS",
+    "Redux Toolkit",
+    "Vite",
+    "Jest",
+    "React Testing Library",
+    "Playwright"
+  ],
+  "topics": [
+    {
+      "name": "HTML/Semantics",
+      "keywords": ["html", "semantic", "meta", "form", "seo", "canvas", "svg"],
+      "questions": [
+        { "id": "fe-html-1", "difficulty": "easy", "text": "What is semantic HTML, and why does it matter for SEO and accessibility?" },
+        { "id": "fe-html-2", "difficulty": "easy", "text": "What is the difference between block-level and inline elements in HTML?" },
+        { "id": "fe-html-3", "difficulty": "medium", "text": "What is the difference between async and defer attributes on a script tag?" },
+        { "id": "fe-html-4", "difficulty": "medium", "text": "How do HTML form validation attributes work with custom client-side checks?" },
+        { "id": "fe-html-5", "difficulty": "hard", "text": "How do you structure a document so screen readers and search engines parse complex layouts cleanly?" },
+        { "id": "fe-html-6", "difficulty": "hard", "text": "When would you choose Canvas versus SVG versus standard DOM elements for interactive graphics?" }
+      ]
+    },
+    {
+      "name": "CSS/Layout",
+      "keywords": ["css", "flexbox", "grid", "box model", "specificity", "responsive", "media query", "tailwind"],
+      "questions": [
+        { "id": "fe-css-1", "difficulty": "easy", "text": "Explain the CSS box model and how box-sizing: border-box changes sizing." },
+        { "id": "fe-css-2", "difficulty": "easy", "text": "When should you use Flexbox versus CSS Grid for a layout?" },
+        { "id": "fe-css-3", "difficulty": "medium", "text": "How does CSS specificity decide which style wins when rules conflict?" },
+        { "id": "fe-css-4", "difficulty": "medium", "text": "What is the difference between relative, absolute, fixed, and sticky positioning?" },
+        { "id": "fe-css-5", "difficulty": "hard", "text": "How do CSS stacking contexts work, and why does z-index sometimes seem ignored?" },
+        { "id": "fe-css-6", "difficulty": "hard", "text": "How do you prevent layout shifts and maintain consistent spacing across desktop and 375px mobile screens?" }
+      ]
+    },
+    {
+      "name": "JavaScript Core",
+      "keywords": ["javascript", "closure", "hoisting", "scope", "prototype", "this", "es6", "equality"],
+      "questions": [
+        { "id": "fe-js-1", "difficulty": "easy", "tags": ["common"], "text": "What is the difference between == and ===?" },
+        { "id": "fe-js-2", "difficulty": "easy", "tags": ["common"], "text": "What is a closure?" },
+        { "id": "fe-js-3", "difficulty": "medium", "text": "How do var, let, and const differ in scope, hoisting, and reassignment?" },
+        { "id": "fe-js-4", "difficulty": "medium", "text": "How is the value of this determined in regular functions versus arrow functions?" },
+        { "id": "fe-js-5", "difficulty": "hard", "text": "Explain prototypal inheritance in JavaScript and how ES6 classes map onto it." },
+        { "id": "fe-js-6", "difficulty": "hard", "text": "How do shallow copy and deep copy differ, and what edge cases break JSON.parse(JSON.stringify())?" }
+      ]
+    },
+    {
+      "name": "Async/Promises",
+      "keywords": ["promise", "async", "await", "event loop", "microtask", "macrotask", "callback", "abortcontroller"],
+      "questions": [
+        { "id": "fe-async-1", "difficulty": "easy", "text": "What is a Promise in JavaScript, and what are its three states?" },
+        { "id": "fe-async-2", "difficulty": "easy", "text": "How does async/await make asynchronous code easier to read than callback chains?" },
+        { "id": "fe-async-3", "difficulty": "medium", "tags": ["common"], "text": "How does the event loop work?" },
+        { "id": "fe-async-4", "difficulty": "medium", "text": "What is the difference between Promise.all, Promise.allSettled, and Promise.race?" },
+        { "id": "fe-async-5", "difficulty": "hard", "text": "In what order do microtasks and macrotasks execute when Promises and setTimeout run together?" },
+        { "id": "fe-async-6", "difficulty": "hard", "text": "How do you cancel stale fetch requests using AbortController to prevent UI race conditions?" }
+      ]
+    },
+    {
+      "name": "Browser/DOM",
+      "keywords": ["dom", "bubbling", "capturing", "delegation", "localstorage", "sessionstorage", "cookie", "debounce", "throttle"],
+      "questions": [
+        { "id": "fe-dom-1", "difficulty": "easy", "text": "What is the difference between localStorage, sessionStorage, and cookies?" },
+        { "id": "fe-dom-2", "difficulty": "easy", "text": "What is event bubbling versus event capturing in the DOM?" },
+        { "id": "fe-dom-3", "difficulty": "medium", "text": "What is event delegation, and why is it useful for dynamic lists or tables?" },
+        { "id": "fe-dom-4", "difficulty": "medium", "text": "What is the difference between debouncing and throttling, and where do you use each?" },
+        { "id": "fe-dom-5", "difficulty": "hard", "text": "What triggers browser reflow versus repaint, and how do you avoid layout thrashing?" },
+        { "id": "fe-dom-6", "difficulty": "hard", "text": "Walk through the critical rendering path from receiving HTML to pixels appearing on screen." }
+      ]
+    },
+    {
+      "name": "React",
+      "keywords": ["react", "hooks", "useeffect", "usestate", "usememo", "virtual dom", "key", "re-render"],
+      "questions": [
+        { "id": "fe-react-1", "difficulty": "easy", "text": "What is the difference between props and state in React?" },
+        { "id": "fe-react-2", "difficulty": "easy", "text": "Why does React require a unique, stable key prop when rendering lists?" },
+        { "id": "fe-react-3", "difficulty": "medium", "tags": ["common"], "text": "What causes a React component to re-render?" },
+        { "id": "fe-react-4", "difficulty": "medium", "text": "How does the useEffect dependency array work, and why is a cleanup function important?" },
+        { "id": "fe-react-5", "difficulty": "hard", "text": "When do useMemo and useCallback genuinely help, and when do they add unnecessary overhead?" },
+        { "id": "fe-react-6", "difficulty": "hard", "text": "How do React Error Boundaries and Suspense help build resilient component trees?" }
+      ]
+    },
+    {
+      "name": "State Management",
+      "keywords": ["redux", "context", "zustand", "react query", "tanstack", "prop drilling", "optimistic update"],
+      "questions": [
+        { "id": "fe-state-1", "difficulty": "easy", "text": "What is prop drilling, and how can you avoid it?" },
+        { "id": "fe-state-2", "difficulty": "easy", "text": "When is local component state better than global state?" },
+        { "id": "fe-state-3", "difficulty": "medium", "text": "What are the trade-offs between React Context and a dedicated store like Redux Toolkit or Zustand?" },
+        { "id": "fe-state-4", "difficulty": "medium", "text": "Why should server cache state be handled differently from UI client state?" },
+        { "id": "fe-state-5", "difficulty": "hard", "text": "How do you implement optimistic UI updates and roll them back safely if the API fails?" },
+        { "id": "fe-state-6", "difficulty": "hard", "text": "How do you stop React Context updates from triggering unnecessary re-renders across unrelated consumers?" }
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "keywords": ["typescript", "type", "interface", "generic", "union", "unknown", "any", "type guard"],
+      "questions": [
+        { "id": "fe-ts-1", "difficulty": "easy", "text": "What is the difference between any and unknown in TypeScript?" },
+        { "id": "fe-ts-2", "difficulty": "easy", "text": "What is the difference between a type alias and an interface in TypeScript?" },
+        { "id": "fe-ts-3", "difficulty": "medium", "text": "How do generics make reusable React components and helper functions safer?" },
+        { "id": "fe-ts-4", "difficulty": "medium", "text": "What are discriminated unions, and how do type guards narrow them safely?" },
+        { "id": "fe-ts-5", "difficulty": "hard", "text": "How do utility types like Pick, Omit, Partial, and Record reduce duplicate API types?" },
+        { "id": "fe-ts-6", "difficulty": "hard", "text": "Why do you still need runtime schema validation when your frontend uses strict TypeScript?" }
+      ]
+    },
+    {
+      "name": "Performance",
+      "keywords": ["performance", "core web vitals", "lcp", "cls", "inp", "lazy load", "code splitting", "bundle"],
+      "questions": [
+        { "id": "fe-perf-1", "difficulty": "easy", "text": "Why does lazy loading images and below-the-fold sections improve initial load time?" },
+        { "id": "fe-perf-2", "difficulty": "easy", "text": "What is the difference between minification, compression, and tree-shaking?" },
+        { "id": "fe-perf-3", "difficulty": "medium", "text": "Explain the Core Web Vitals metrics LCP, CLS, and INP in plain words." },
+        { "id": "fe-perf-4", "difficulty": "medium", "text": "How does code splitting with dynamic imports shrink the initial JavaScript bundle?" },
+        { "id": "fe-perf-5", "difficulty": "hard", "tags": ["common"], "text": "How would you speed up a slow page?" },
+        { "id": "fe-perf-6", "difficulty": "hard", "text": "How would you render a list of 10,000 rows smoothly without freezing the browser?" }
+      ]
+    },
+    {
+      "name": "Accessibility",
+      "keywords": ["accessibility", "a11y", "aria", "wcag", "keyboard", "focus", "screen reader", "contrast"],
+      "questions": [
+        { "id": "fe-a11y-1", "difficulty": "easy", "text": "Why should clickable controls use a native button element instead of a div?" },
+        { "id": "fe-a11y-2", "difficulty": "easy", "text": "What are alt text and label associations used for in accessible forms?" },
+        { "id": "fe-a11y-3", "difficulty": "medium", "text": "When should you use ARIA attributes, and what does the first rule of ARIA say?" },
+        { "id": "fe-a11y-4", "difficulty": "medium", "text": "How do you manage keyboard navigation and focus states for interactive dialogs and dropdowns?" },
+        { "id": "fe-a11y-5", "difficulty": "hard", "text": "How do you implement a proper focus trap in a modal and restore focus when it closes?" },
+        { "id": "fe-a11y-6", "difficulty": "hard", "text": "How do ARIA live regions announce dynamic updates without overwhelming screen reader users?" }
+      ]
+    },
+    {
+      "name": "Testing",
+      "keywords": ["testing", "jest", "vitest", "react testing library", "playwright", "cypress", "e2e", "mock"],
+      "questions": [
+        { "id": "fe-test-1", "difficulty": "easy", "text": "What is the difference between unit, integration, and end-to-end frontend tests?" },
+        { "id": "fe-test-2", "difficulty": "easy", "text": "Why does React Testing Library encourage querying by role or label instead of CSS classes?" },
+        { "id": "fe-test-3", "difficulty": "medium", "text": "How do you test an async component that fetches data and shows loading and error states?" },
+        { "id": "fe-test-4", "difficulty": "medium", "text": "How should you mock network requests cleanly without tightly coupling tests to fetch internals?" },
+        { "id": "fe-test-5", "difficulty": "hard", "text": "How do you keep end-to-end Playwright or Cypress suites fast and free from flaky timing failures?" },
+        { "id": "fe-test-6", "difficulty": "hard", "text": "What visual, accessibility, and keyboard checks should run automatically in CI before merging UI changes?" }
+      ]
+    },
+    {
+      "name": "Security/REST",
+      "keywords": ["xss", "csrf", "cors", "csp", "rest", "auth", "token", "fetch", "security"],
+      "questions": [
+        { "id": "fe-sec-1", "difficulty": "easy", "text": "What is CORS, and why does it show up in browsers but not in curl?" },
+        { "id": "fe-sec-2", "difficulty": "easy", "text": "What is the difference between a 401 Unauthorized and a 403 Forbidden API response?" },
+        { "id": "fe-sec-3", "difficulty": "medium", "text": "What is Cross-Site Scripting (XSS), and how does React help prevent it by default?" },
+        { "id": "fe-sec-4", "difficulty": "medium", "text": "Why is storing JWT access tokens in localStorage risky compared to HttpOnly cookies?" },
+        { "id": "fe-sec-5", "difficulty": "hard", "text": "How does a Content Security Policy (CSP) limit the damage if a third-party script is compromised?" },
+        { "id": "fe-sec-6", "difficulty": "hard", "text": "How do you handle CSRF protection and silent token refresh cleanly across multiple open browser tabs?" }
+      ]
+    }
+  ]
+}

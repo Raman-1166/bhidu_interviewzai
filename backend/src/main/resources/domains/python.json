@@ -1,0 +1,164 @@
+{
+  "id": "python",
+  "name": "Python",
+  "keywords": [
+    "python", "django", "flask", "fastapi", "pytest", "pydantic",
+    "sqlalchemy", "celery", "asyncio", "pip", "poetry", "mypy"
+  ],
+  "frameworks": [
+    "FastAPI",
+    "Django",
+    "Flask",
+    "SQLAlchemy",
+    "Pydantic",
+    "pytest",
+    "Celery",
+    "asyncio"
+  ],
+  "topics": [
+    {
+      "name": "Python Core",
+      "keywords": ["python", "mutable", "immutable", "is", "==", "comprehension", "copy", "typing"],
+      "questions": [
+        { "id": "py-core-1", "difficulty": "easy", "text": "What is the difference between is and == in Python?" },
+        { "id": "py-core-2", "difficulty": "easy", "text": "What are mutable versus immutable types in Python, and give two examples of each?" },
+        { "id": "py-core-3", "difficulty": "medium", "text": "Why is using a mutable default argument like def f(x=[]) a bug in Python?" },
+        { "id": "py-core-4", "difficulty": "medium", "text": "How do shallow copy and deep copy behave on nested lists and dicts?" },
+        { "id": "py-core-5", "difficulty": "hard", "text": "How does Python's LEGB scope resolution rule work, including nonlocal and global?" },
+        { "id": "py-core-6", "difficulty": "hard", "text": "What are metaclasses or descriptors in Python, and when would you actually avoid them?" }
+      ]
+    },
+    {
+      "name": "Data Structures",
+      "keywords": ["list", "tuple", "dict", "set", "collections", "deque", "counter", "hashing"],
+      "questions": [
+        { "id": "py-ds-1", "difficulty": "easy", "tags": ["common"], "text": "What is the difference between a list and a tuple?" },
+        { "id": "py-ds-2", "difficulty": "easy", "text": "When would you choose a set or dict instead of a list for lookups?" },
+        { "id": "py-ds-3", "difficulty": "medium", "text": "Why can tuples containing only immutable elements be dict keys, while lists cannot?" },
+        { "id": "py-ds-4", "difficulty": "medium", "text": "What are the time complexities of inserting at the start versus the end of a list compared to collections.deque?" },
+        { "id": "py-ds-5", "difficulty": "hard", "text": "How does Python's dict preserve insertion order and handle hash collisions internally?" },
+        { "id": "py-ds-6", "difficulty": "hard", "text": "How do you pick between dataclasses, TypedDict, and NamedTuple for structured data?" }
+      ]
+    },
+    {
+      "name": "OOP",
+      "keywords": ["class", "oop", "inheritance", "mro", "dunder", "property", "classmethod", "staticmethod"],
+      "questions": [
+        { "id": "py-oop-1", "difficulty": "easy", "text": "What is the difference between instance methods, @classmethod, and @staticmethod?" },
+        { "id": "py-oop-2", "difficulty": "easy", "text": "What is the purpose of __init__ and __str__ versus __repr__?" },
+        { "id": "py-oop-3", "difficulty": "medium", "text": "How does @property help validate attribute access without changing the public API?" },
+        { "id": "py-oop-4", "difficulty": "medium", "text": "What is the difference between abstract base classes (ABC) and typing.Protocol?" },
+        { "id": "py-oop-5", "difficulty": "hard", "text": "Explain Python's Method Resolution Order (MRO) and how super() behaves with multiple inheritance." },
+        { "id": "py-oop-6", "difficulty": "hard", "text": "When does using __slots__ save memory, and what features do you give up?" }
+      ]
+    },
+    {
+      "name": "Functions/Decorators",
+      "keywords": ["decorator", "generator", "yield", "args", "kwargs", "lambda", "closure", "wraps"],
+      "questions": [
+        { "id": "py-fn-1", "difficulty": "easy", "text": "What do *args and **kwargs do in a Python function signature?" },
+        { "id": "py-fn-2", "difficulty": "easy", "text": "What is the difference between an iterable, an iterator, and a list comprehension?" },
+        { "id": "py-fn-3", "difficulty": "medium", "tags": ["common"], "text": "What are decorators?" },
+        { "id": "py-fn-4", "difficulty": "medium", "tags": ["common"], "text": "How do generators work?" },
+        { "id": "py-fn-5", "difficulty": "hard", "text": "Why should decorators use functools.wraps, and how do you write a decorator that accepts arguments?" },
+        { "id": "py-fn-6", "difficulty": "hard", "text": "How do you build a custom context manager using __enter__/__exit__ or contextlib.contextmanager?" }
+      ]
+    },
+    {
+      "name": "Async/Concurrency",
+      "keywords": ["asyncio", "threading", "multiprocessing", "coroutine", "celery", "concurrency", "i/o bound", "cpu bound"],
+      "questions": [
+        { "id": "py-async-1", "difficulty": "easy", "text": "What is the difference between I/O-bound work and CPU-bound work?" },
+        { "id": "py-async-2", "difficulty": "easy", "text": "What does the async def and await syntax do in Python?" },
+        { "id": "py-async-3", "difficulty": "medium", "text": "How do you run multiple coroutines concurrently with asyncio.gather, and what happens if one raises an exception?" },
+        { "id": "py-async-4", "difficulty": "medium", "text": "Why does calling blocking code like time.sleep() inside an async endpoint stall the event loop?" },
+        { "id": "py-async-5", "difficulty": "hard", "tags": ["common"], "text": "When would you use threads, processes or asyncio?" },
+        { "id": "py-async-6", "difficulty": "hard", "text": "How do you apply backpressure, timeouts, and graceful shutdown to an async worker or Celery queue?" }
+      ]
+    },
+    {
+      "name": "Memory/GIL",
+      "keywords": ["gil", "memory", "garbage collection", "reference counting", "weakref", "leak", "tracemalloc"],
+      "questions": [
+        { "id": "py-mem-1", "difficulty": "easy", "text": "What is reference counting in CPython?" },
+        { "id": "py-mem-2", "difficulty": "easy", "text": "Why does a generator use far less memory than building a full list for a large file?" },
+        { "id": "py-mem-3", "difficulty": "medium", "tags": ["common"], "text": "What is the GIL?" },
+        { "id": "py-mem-4", "difficulty": "medium", "text": "How does Python's cyclic garbage collector clean up objects that reference each other?" },
+        { "id": "py-mem-5", "difficulty": "hard", "text": "How would you find and fix a memory leak in a long-running Python backend service?" },
+        { "id": "py-mem-6", "difficulty": "hard", "text": "Why can C extensions like NumPy release the GIL and run CPU work in parallel across cores?" }
+      ]
+    },
+    {
+      "name": "Standard Library",
+      "keywords": ["pathlib", "itertools", "functools", "datetime", "logging", "json", "dataclasses", "lru_cache"],
+      "questions": [
+        { "id": "py-std-1", "difficulty": "easy", "text": "Why is pathlib.Path preferred over raw string paths with os.path?" },
+        { "id": "py-std-2", "difficulty": "easy", "text": "Why should production services use the logging module instead of print statements?" },
+        { "id": "py-std-3", "difficulty": "medium", "text": "How do collections.Counter and defaultdict simplify grouping and counting logic?" },
+        { "id": "py-std-4", "difficulty": "medium", "text": "How do you handle time zones safely in Python using timezone-aware datetime objects?" },
+        { "id": "py-std-5", "difficulty": "hard", "text": "What risks come with functools.lru_cache on methods, unhashable arguments, or unbounded keys?" },
+        { "id": "py-std-6", "difficulty": "hard", "text": "How can itertools help stream and transform large datasets without loading everything into RAM?" }
+      ]
+    },
+    {
+      "name": "Django/FastAPI",
+      "keywords": ["django", "fastapi", "flask", "pydantic", "middleware", "dependency injection", "asgi", "wsgi"],
+      "questions": [
+        { "id": "py-web-1", "difficulty": "easy", "text": "When would you choose FastAPI versus Django for a new backend project?" },
+        { "id": "py-web-2", "difficulty": "easy", "text": "How does Pydantic validate request and response payloads in FastAPI?" },
+        { "id": "py-web-3", "difficulty": "medium", "text": "What is the difference between WSGI and ASGI servers like Gunicorn and Uvicorn?" },
+        { "id": "py-web-4", "difficulty": "medium", "text": "How does dependency injection work in FastAPI with Depends()?" },
+        { "id": "py-web-5", "difficulty": "hard", "text": "How do Django middleware, signals, and class-based views interact during a request lifecycle?" },
+        { "id": "py-web-6", "difficulty": "hard", "text": "How do you prevent slow synchronous endpoints from starving worker capacity in a FastAPI production deployment?" }
+      ]
+    },
+    {
+      "name": "Databases/ORM",
+      "keywords": ["sqlalchemy", "django orm", "alembic", "migration", "select_related", "prefetch_related", "n+1", "index"],
+      "questions": [
+        { "id": "py-db-1", "difficulty": "easy", "text": "What is an ORM like SQLAlchemy or Django ORM, and why use parameterized queries?" },
+        { "id": "py-db-2", "difficulty": "easy", "text": "Why do we use schema migration tools like Alembic or Django migrations?" },
+        { "id": "py-db-3", "difficulty": "medium", "text": "In Django ORM, what is the difference between select_related and prefetch_related?" },
+        { "id": "py-db-4", "difficulty": "medium", "text": "How do SQLAlchemy sessions manage transactions, and why must you close them cleanly per request?" },
+        { "id": "py-db-5", "difficulty": "hard", "text": "How do you prevent race conditions on concurrent inventory or balance updates using database locks?" },
+        { "id": "py-db-6", "difficulty": "hard", "text": "How do you run zero-downtime schema migrations on a large, active Postgres or MySQL table?" }
+      ]
+    },
+    {
+      "name": "APIs",
+      "keywords": ["rest", "api", "pagination", "idempotency", "rate limit", "jwt", "oauth", "webhook"],
+      "questions": [
+        { "id": "py-api-1", "difficulty": "easy", "text": "What makes a REST API endpoint idempotent, and which HTTP methods should be idempotent?" },
+        { "id": "py-api-2", "difficulty": "easy", "text": "How should you validate query parameters and return clear error messages on bad requests?" },
+        { "id": "py-api-3", "difficulty": "medium", "text": "Compare offset pagination versus cursor-based pagination for large growing feeds." },
+        { "id": "py-api-4", "difficulty": "medium", "text": "How do you design consistent exception handling and structured error responses across an API?" },
+        { "id": "py-api-5", "difficulty": "hard", "text": "How do you design retries with exponential backoff and idempotency keys when calling flaky third-party APIs?" },
+        { "id": "py-api-6", "difficulty": "hard", "text": "How do you verify webhook signatures and prevent replay attacks safely?" }
+      ]
+    },
+    {
+      "name": "Testing",
+      "keywords": ["pytest", "fixture", "parametrize", "mock", "unittest", "coverage", "integration test"],
+      "questions": [
+        { "id": "py-test-1", "difficulty": "easy", "text": "What is a pytest fixture, and why is it cleaner than duplicating setup code?" },
+        { "id": "py-test-2", "difficulty": "easy", "text": "What is the difference between a unit test and an integration test?" },
+        { "id": "py-test-3", "difficulty": "medium", "text": "How does @pytest.mark.parametrize help cover edge cases cleanly?" },
+        { "id": "py-test-4", "difficulty": "medium", "text": "How do monkeypatch and unittest.mock differ when isolating external HTTP calls?" },
+        { "id": "py-test-5", "difficulty": "hard", "text": "How do you test database-backed API endpoints in parallel without state leaking between tests?" },
+        { "id": "py-test-6", "difficulty": "hard", "text": "How do you test async FastAPI routes and Celery background tasks deterministically?" }
+      ]
+    },
+    {
+      "name": "Packaging/Git",
+      "keywords": ["venv", "virtualenv", "pip", "poetry", "pyproject.toml", "git", "docker", "secret"],
+      "questions": [
+        { "id": "py-pkg-1", "difficulty": "easy", "text": "Why should every Python project use a virtual environment?" },
+        { "id": "py-pkg-2", "difficulty": "easy", "text": "What is the difference between git fetch, git pull, and git merge?" },
+        { "id": "py-pkg-3", "difficulty": "medium", "text": "Why is pinning dependencies in a lockfile or requirements file important for deployments?" },
+        { "id": "py-pkg-4", "difficulty": "medium", "text": "What role does pyproject.toml play in modern Python packaging and tooling?" },
+        { "id": "py-pkg-5", "difficulty": "hard", "text": "How do you build a slim, secure, reproducible Docker image for a Python web service?" },
+        { "id": "py-pkg-6", "difficulty": "hard", "text": "How do you safely handle a leaked secret committed to Git history and prevent future leaks in CI?" }
+      ]
+    }
+  ]
+}

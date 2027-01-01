@@ -71,7 +71,9 @@ public class DomainCatalogService {
                             if (!VALID_DIFFICULTIES.contains(diff)) {
                                 throw new IllegalStateException("Invalid difficulty '" + diff + "' for '" + qId + "' in " + resource.getFilename());
                             }
-                            questions.add(new BankQuestion(qId, tName, diff, requiredText(qNode, "text", resource.getFilename())));
+                            List<String> tags = readStrings(qNode.path("tags")).stream()
+                                    .map(s -> s.toLowerCase(Locale.ROOT)).toList();
+                            questions.add(new BankQuestion(qId, tName, diff, requiredText(qNode, "text", resource.getFilename()), tags));
                         }
                         topics.add(new TopicBank(tName, List.of(), Collections.unmodifiableList(questions)));
                     }
@@ -114,6 +116,7 @@ public class DomainCatalogService {
         }
         List<TopicBank> topics = new ArrayList<>();
         Set<String> seenIds = new java.util.HashSet<>();
+        Set<String> seenTexts = new java.util.HashSet<>();
         for (JsonNode tNode : topicsNode) {
             String tName = requiredText(tNode, "name", sourceName);
             List<String> tKeywords = readStrings(tNode.path("keywords"));
@@ -132,7 +135,13 @@ public class DomainCatalogService {
                     throw new IllegalStateException("Invalid difficulty '" + diff + "' for question '" + qId + "' in " + sourceName);
                 }
                 String text = requiredText(qNode, "text", sourceName);
-                questions.add(new BankQuestion(qId, tName, diff, text));
+                String normText = normalizeText(text);
+                if (!seenTexts.add(normText)) {
+                    throw new IllegalStateException("Duplicate question text for '" + qId + "' in " + sourceName);
+                }
+                List<String> tags = readStrings(qNode.path("tags")).stream()
+                        .map(s -> s.toLowerCase(Locale.ROOT)).toList();
+                questions.add(new BankQuestion(qId, tName, diff, text, tags));
             }
             topics.add(new TopicBank(tName, tKeywords, Collections.unmodifiableList(questions)));
         }
@@ -385,19 +394,22 @@ public class DomainCatalogService {
             Set<String> excludedHistoryTexts,
             Set<String> excludedCurrentTexts) {
         for (String diff : difficultyOrder) {
-            for (TopicBank topic : topics) {
-                for (BankQuestion q : topic.questions()) {
-                    if (!q.difficulty().equals(diff)) {
-                        continue;
+            // Ask "common"-tagged questions first within each difficulty level.
+            for (boolean commonPass : new boolean[]{true, false}) {
+                for (TopicBank topic : topics) {
+                    for (BankQuestion q : topic.questions()) {
+                        if (!q.difficulty().equals(diff) || q.isCommon() != commonPass) {
+                            continue;
+                        }
+                        if (excludedIds.contains(q.id())) {
+                            continue;
+                        }
+                        String norm = normalizeText(q.text());
+                        if (excludedHistoryTexts.contains(norm) || excludedCurrentTexts.contains(norm)) {
+                            continue;
+                        }
+                        return Optional.of(q);
                     }
-                    if (excludedIds.contains(q.id())) {
-                        continue;
-                    }
-                    String norm = normalizeText(q.text());
-                    if (excludedHistoryTexts.contains(norm) || excludedCurrentTexts.contains(norm)) {
-                        continue;
-                    }
-                    return Optional.of(q);
                 }
             }
         }
@@ -495,6 +507,15 @@ public class DomainCatalogService {
             String id,
             String topic,
             String difficulty,
-            String text) {
+            String text,
+            List<String> tags) {
+
+        public BankQuestion(String id, String topic, String difficulty, String text) {
+            this(id, topic, difficulty, text, List.of());
+        }
+
+        public boolean isCommon() {
+            return tags != null && tags.contains("common");
+        }
     }
 }

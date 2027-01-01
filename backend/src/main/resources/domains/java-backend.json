@@ -26,6 +26,7 @@
       "questions": [
         { "id": "jb-core-1", "difficulty": "easy", "text": "What is the difference between String, StringBuilder, and StringBuffer in Java?" },
         { "id": "jb-core-2", "difficulty": "easy", "text": "What is the difference between == and the equals() method in Java?" },
+        { "id": "jb-core-5", "difficulty": "easy", "tags": ["common"], "text": "Why are Strings immutable?" },
         { "id": "jb-core-3", "difficulty": "medium", "text": "Why should you override both equals() and hashCode() together?" },
         { "id": "jb-core-4", "difficulty": "hard", "text": "How would you design a truly immutable class in Java when it holds mutable fields?" }
       ]
@@ -34,7 +35,7 @@
       "name": "OOP",
       "keywords": ["oop", "polymorphism", "inheritance", "encapsulation", "abstraction", "interface", "abstract"],
       "questions": [
-        { "id": "jb-oop-1", "difficulty": "easy", "text": "What is the difference between an abstract class and an interface in Java?" },
+        { "id": "jb-oop-1", "difficulty": "easy", "tags": ["common"], "text": "What is the difference between an abstract class and an interface in Java?" },
         { "id": "jb-oop-2", "difficulty": "easy", "text": "What is the difference between method overloading and method overriding?" },
         { "id": "jb-oop-3", "difficulty": "medium", "text": "When should you prefer composition over inheritance in your design?" },
         { "id": "jb-oop-4", "difficulty": "hard", "text": "Explain SOLID principles and how one of them helped you refactor real code." }
@@ -45,7 +46,7 @@
       "keywords": ["collections", "hashmap", "arraylist", "linkedlist", "hashset", "concurrenthashmap", "comparable"],
       "questions": [
         { "id": "jb-col-1", "difficulty": "easy", "text": "What is the difference between ArrayList and LinkedList, and when do you pick each?" },
-        { "id": "jb-col-2", "difficulty": "medium", "text": "How does HashMap work internally in Java, including collision handling?" },
+        { "id": "jb-col-2", "difficulty": "medium", "tags": ["common"], "text": "How does HashMap work internally in Java, including collision handling?" },
         { "id": "jb-col-3", "difficulty": "medium", "text": "What is the difference between Comparable and Comparator?" },
         { "id": "jb-col-4", "difficulty": "hard", "text": "How does ConcurrentHashMap achieve thread safety better than a synchronized Map?" }
       ]
@@ -114,7 +115,7 @@
       "name": "Spring Core",
       "keywords": ["spring core", "ioc", "di", "dependency injection", "bean", "applicationcontext", "aop"],
       "questions": [
-        { "id": "jb-sc-1", "difficulty": "easy", "text": "What is Inversion of Control and Dependency Injection in Spring?" },
+        { "id": "jb-sc-1", "difficulty": "easy", "tags": ["common"], "text": "What is Inversion of Control and Dependency Injection in Spring?" },
         { "id": "jb-sc-2", "difficulty": "easy", "text": "Why is constructor injection preferred over field injection?" },
         { "id": "jb-sc-3", "difficulty": "medium", "text": "What are the main Spring bean scopes, and which one is the default?" },
         { "id": "jb-sc-4", "difficulty": "hard", "text": "How does Spring AOP work under the hood, and what is a self-invocation pitfall?" }
@@ -147,6 +148,7 @@
         { "id": "jb-jpa-1", "difficulty": "easy", "text": "What is the difference between CrudRepository and JpaRepository?" },
         { "id": "jb-jpa-2", "difficulty": "medium", "text": "How do derived query methods differ from custom @Query JPQL queries?" },
         { "id": "jb-jpa-3", "difficulty": "medium", "text": "How do you implement pagination and sorting cleanly with Pageable?" },
+        { "id": "jb-jpa-5", "difficulty": "medium", "tags": ["common"], "text": "What does @Transactional do, and when might it fail to roll back?" },
         { "id": "jb-jpa-4", "difficulty": "hard", "text": "How does @Transactional propagation work, and why should you avoid holding transactions open during HTTP calls?" }
       ]
     },
@@ -155,7 +157,7 @@
       "keywords": ["hibernate", "orm", "n+1", "lazy", "eager", "entity", "first-level cache", "dirty checking"],
       "questions": [
         { "id": "jb-hib-1", "difficulty": "easy", "text": "What is the difference between lazy loading and eager loading in Hibernate?" },
-        { "id": "jb-hib-2", "difficulty": "medium", "text": "What is the N+1 query problem, and how do you fix it?" },
+        { "id": "jb-hib-2", "difficulty": "medium", "tags": ["common"], "text": "What is the N+1 query problem, and how do you fix it?" },
         { "id": "jb-hib-3", "difficulty": "medium", "text": "Explain the difference between Hibernate's first-level and second-level cache." },
         { "id": "jb-hib-4", "difficulty": "hard", "text": "What is optimistic versus pessimistic locking, and when do you use @Version?" }
       ]
