@@ -53,6 +53,8 @@ body.quiz-mode main{max-width:1060px;margin:0 auto;padding:12px 20px 16px}
 #warn{width:100%;max-width:860px;margin:8px auto 0;text-align:center}
 #warn:empty{display:none}
 .exit-btn{margin:0;padding:5px 12px;font-size:13px}
+.report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.report-actions button{margin:0}
 .q-swap{animation:qSwap .3s cubic-bezier(.22,1,.36,1) both}
 .one-line{width:100%;max-width:860px;margin:10px auto 0;padding:14px 20px;background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:center;color:var(--ink);font-size:1.05rem;font-weight:500;min-height:52px;display:flex;align-items:center;justify-content:center}
 @media(max-width:480px){
@@ -225,14 +227,14 @@ header b{cursor:pointer}
 </div>
 </section>
 <section id="quiz" hidden aria-hidden="true" inert>
-<div class="row quiz-top"><div class="quiz-meta"><b id="count"></b><span id="domainTag" class="hint" hidden></span></div><div class="quiz-meta"><b id="time"></b><button type="button" class="alt exit-btn" id="exitQuiz">Exit interview</button></div></div>
+<div class="row quiz-top"><div class="quiz-meta"><b id="count"></b><span id="domainTag" class="hint" hidden></span></div><div class="quiz-meta"><b id="time"></b><button type="button" class="exit-btn" id="genReportQuiz" title="Answer at least one question first" disabled>Generate report</button><button type="button" class="alt exit-btn" id="exitQuiz">Exit interview</button></div></div>
 <div class="tile bot-tile bot-solo" id="bot"><iframe id="avatarFrame" data-src="/avatar.html?v=2" title="Bhidu 3D avatar" allow="autoplay"></iframe><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Bhidu</span></div>
 <p id="warn" role="alert"></p>
 <div class="round-badge-wrap"><span id="roundTag" class="round-badge" hidden></span></div>
 <p id="q" class="one-line" role="status" aria-live="polite"></p>
 </section>
 <section id="result" hidden><h1>Interview report</h1><div id="closingBox" class="panel review-box" role="status" hidden><small>Bhidu</small><p id="closingText"></p></div><div id="report" aria-live="polite"></div>
-<button id="retry" hidden>Generate report again</button><button class="alt" id="again">New interview</button></section>
+<div class="report-actions"><button type="button" id="downloadPdf" hidden>Download PDF</button><button type="button" id="retry" hidden>Generate report again</button><button type="button" class="alt" id="again">New interview</button></div></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -243,7 +245,7 @@ if(window.pdfjsLib){
 }
 const $=id=>document.getElementById(id);
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,statusPromise=null,n=0,rec,stream,timer,answerStartedAt=0,pauseUntil=0,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false,micReady=false,domainCatalog=[],domainUserPicked=false,memoryClientId="",audioCtx=null,micAnalyser=null,micSource=null,micRaf=null;
+let interviewId=null,currentQuestion="",resumeDraft="",spokenAnswer="",pendingAnswer=null,hasSubmittedAnswer=false,lastReportData=null,statusPromise=null,n=0,rec,stream,timer,answerStartedAt=0,pauseUntil=0,run=0,busy=false,listening=false,typed=false,hush,nudged=false,speakDelay=null,retryTimer=null,retryCount=0,avatarReady=false,avatarFailed=false,avatarRequested=false,pendingMood=null,pendingTalk=false,micReady=false,domainCatalog=[],domainUserPicked=false,memoryClientId="",audioCtx=null,micAnalyser=null,micSource=null,micRaf=null;
 const avatarFrame=$("avatarFrame");
 const AVATAR_STATES=new Set(["idle","wave","listening","thinking","speaking","good","partial","weak"]);
 const AVATAR_STATE_MAP={hello:"wave",listen:"listening",think:"thinking",great:"good",okay:"partial"};
@@ -716,8 +718,14 @@ function setRoundBadge(round,isFollowUp){
  el.textContent="Round: "+round+(isFollowUp?" (Follow-up)":"");
  el.hidden=false;
 }
+function updateQuizReportButton(){
+ const btn=$("genReportQuiz");
+ if(!btn)return;
+ btn.disabled=!hasSubmittedAnswer;
+ btn.title=hasSubmittedAnswer?"End interview and generate your report now":"Answer at least one question first";
+}
 async function startInterview(){
- const id=run;busy=true;nudged=false;spokenAnswer="";pendingAnswer=null;clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;
+ const id=run;busy=true;nudged=false;spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;lastReportData=null;updateQuizReportButton();clearTimeout(speakDelay);speakDelay=null;clearTimeout(retryTimer);retryTimer=null;
  $("count").textContent="Question 1";
  $("domainTag").hidden=true;$("domainTag").textContent="";
  setRoundBadge("",false);
@@ -768,7 +776,7 @@ $("start").onclick=async()=>{
  $("start").disabled=false;
  if(!st.ready){$("msg").textContent=st.error;return}
  $("warn").textContent="";stopMic();
- resumeDraft=res;interviewId=null;currentQuestion="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;retryCount=0;
+ resumeDraft=res;interviewId=null;currentQuestion="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;lastReportData=null;updateQuizReportButton();retryCount=0;
  try{localStorage.removeItem(KEY)}catch(e){}
  run++;n=1;show("quiz");
  startInterview();
@@ -792,7 +800,7 @@ async function submitAnswer(){
   const data=await res.json().catch(()=>({}));
   if(id!==run)return;
   if(!res.ok)throw new Error(readError(res,data));
-  retryCount=0;pendingAnswer=null;spokenAnswer="";hasSubmittedAnswer=true;
+  retryCount=0;pendingAnswer=null;spokenAnswer="";hasSubmittedAnswer=true;updateQuizReportButton();
   const verdict=["good","partial","weak"].includes(data.verdict)?data.verdict:(data.reaction==="great"?"good":(data.reaction==="think"?"weak":"partial"));
   const spokenFeedback=(typeof data.feedback==="string"?data.feedback:"").trim();
   bhiduReact(verdict);
@@ -904,9 +912,161 @@ function renderReport(r,box){
  });
  Array.from(box.children).forEach((el,i)=>{el.classList.add("report-in");el.style.animationDelay=Math.min(i*55,330)+"ms"});
 }
+function pdfSafeText(s){
+ return String(s??"")
+  .replace(/[\u2018\u2019]/g,"'")
+  .replace(/[\u201C\u201D]/g,'"')
+  .replace(/[\u2013\u2014]/g,"-")
+  .replace(/\u2022/g,"-")
+  .replace(/\u00B7/g,"|")
+  .replace(/\u2026/g,"...")
+  .replace(/[^\x20-\x7E\r\n]/g," ")
+  .replace(/[ \t]+/g," ")
+  .trim();
+}
+function pdfEscape(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+function wrapPdfLines(text,maxChars){
+ const clean=pdfSafeText(text);
+ if(!clean)return [""];
+ const out=[];
+ clean.split(/\r?\n/).forEach(para=>{
+  const words=para.trim().split(/\s+/).filter(Boolean);
+  if(!words.length){out.push("");return}
+  let line="";
+  words.forEach(w=>{
+   while(w.length>maxChars){
+    if(line){out.push(line);line=""}
+    out.push(w.slice(0,maxChars));
+    w=w.slice(maxChars);
+   }
+   const next=line?(line+" "+w):w;
+   if(next.length>maxChars){out.push(line);line=w}
+   else line=next;
+  });
+  if(line)out.push(line);
+ });
+ return out.length?out:[""];
+}
+function buildReportPdf(r){
+ const pageW=595.28,pageH=841.89,margin=48,topY=794,bottomY=54;
+ const pages=[[]];
+ let y=topY;
+ const ensureSpace=h=>{if(y-h<bottomY){pages.push([]);y=topY}};
+ const drawLine=(txt,opts={})=>{
+  const size=opts.size||10,bold=!!opts.bold,lead=opts.lead||(size+4.5),indent=opts.indent||0,color=opts.color||"0.10 0.11 0.13";
+  ensureSpace(lead);
+  pages[pages.length-1].push(`BT /${bold?"F2":"F1"} ${size} Tf ${color} rg ${(margin+indent).toFixed(2)} ${y.toFixed(2)} Td (${pdfEscape(txt)}) Tj ET`);
+  y-=lead;
+ };
+ const drawWrapped=(text,opts={})=>{
+  const size=opts.size||10,bold=!!opts.bold,indent=opts.indent||0;
+  const usablePt=pageW-margin*2-indent;
+  const maxChars=Math.max(24,Math.floor(usablePt/(size*(bold?0.56:0.52))));
+  wrapPdfLines(text,maxChars).forEach(line=>drawLine(line,opts));
+ };
+ const drawRule=()=>{
+  ensureSpace(12);
+  pages[pages.length-1].push(`0.82 0.84 0.87 RG 0.8 w ${margin} ${(y+4).toFixed(2)} m ${(pageW-margin).toFixed(2)} ${(y+4).toFixed(2)} l S`);
+  y-=10;
+ };
+ const sectionTitle=t=>{ensureSpace(44);y-=6;drawLine(t,{size:12,bold:true,lead:18,color:"0.12 0.23 0.37"});drawRule()};
+ const addList=(title,items,numbered=false)=>{
+  sectionTitle(title);
+  if(!items||!items.length){drawLine("None noted.",{size:10,color:"0.37 0.40 0.44"});return}
+  items.forEach((it,idx)=>drawWrapped((numbered?(idx+1)+". ":"- ")+it,{size:10,indent:6}));
+ };
+
+ drawLine("Bhidu AI Mock Interview Report",{size:18,bold:true,lead:24,color:"0.12 0.23 0.37"});
+ const meta=[r.domain,r.experience,r.generatedAt].filter(Boolean).join("  |  ");
+ if(meta)drawWrapped(meta,{size:9.5,color:"0.37 0.40 0.44",lead:14});
+ y-=4;
+ drawRule();
+
+ sectionTitle("Scores");
+ drawLine(`Overall: ${r.overall??0}/100    Technical: ${r.technical??0}/100    Communication: ${r.communication??0}/100    Relevance: ${r.relevance??0}/100`,{size:11,bold:true,lead:18});
+ if(r.summary){y-=2;drawWrapped(r.summary,{size:10})}
+
+ addList("Strengths",r.strengths);
+ addList("Gaps",r.gaps);
+ addList("Improvements",r.improvements);
+ addList("Next steps",r.nextSteps,true);
+
+ if(Array.isArray(r.roundScores)&&r.roundScores.length){
+  sectionTitle("Scores by round");
+  r.roundScores.forEach(rs=>drawLine(`${rs.round} (${rs.questionsAsked} Q): ${rs.score}/100`,{size:10,indent:6}));
+ }
+ if(Array.isArray(r.topicScores)&&r.topicScores.length){
+  sectionTitle("Scores by topic");
+  r.topicScores.forEach(ts=>drawLine(`${ts.topic} (${ts.questionsAsked} Q): ${ts.score}/100`,{size:10,indent:6}));
+ }
+ if((Array.isArray(r.weakTopics)&&r.weakTopics.length)||(Array.isArray(r.uncoveredTopics)&&r.uncoveredTopics.length)){
+  addList("Weak topics",r.weakTopics);
+  addList("Topics not yet covered",r.uncoveredTopics);
+ }
+
+ if(Array.isArray(r.questions)&&r.questions.length){
+  sectionTitle("Question-by-question breakdown");
+  r.questions.forEach((q,i)=>{
+   y-=4;
+   const tags=[q.round,q.topic&&q.topic!==q.round?q.topic:null].filter(Boolean);
+   const suffix=tags.length?" ("+tags.join(" | ")+")":"";
+   drawWrapped(`${i+1}. ${q.question||""}${suffix}`,{size:10.5,bold:true,lead:15});
+   drawWrapped("Your answer: "+(q.answer||"-"),{size:9.8,indent:8});
+   const sc=(q.score===null||q.score===undefined)?"Unscored":`${q.score}/10`;
+   drawWrapped(`Score: ${sc}. ${q.feedback||""}`,{size:9.8,indent:8});
+   drawWrapped("Suggested answer: "+(q.better||"-"),{size:9.8,indent:8,color:"0.20 0.24 0.29"});
+   y-=4;
+  });
+ }
+
+ pages.forEach((cmds,idx)=>{
+  cmds.push(`BT /F1 8.5 Tf 0.45 0.48 0.52 rg ${margin} 28 Td (Bhidu AI Interviewer - Page ${idx+1} of ${pages.length}) Tj ET`);
+ });
+
+ const enc=new TextEncoder();
+ const objs=[];
+ objs.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+ const pageIds=pages.map((_,i)=>5+i*2);
+ objs.push(`2 0 obj\n<< /Type /Pages /Kids [${pageIds.map(id=>id+" 0 R").join(" ")}] /Count ${pages.length} >>\nendobj\n`);
+ objs.push("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
+ objs.push("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n");
+ pages.forEach((cmds,i)=>{
+  const pId=5+i*2,cId=pId+1,stream=cmds.join("\n"),len=enc.encode(stream).length;
+  objs.push(`${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cId} 0 R >>\nendobj\n`);
+  objs.push(`${cId} 0 obj\n<< /Length ${len} >>\nstream\n${stream}\nendstream\nendobj\n`);
+ });
+
+ const chunks=["%PDF-1.4\n"];
+ const offsets=[0];
+ let bytePos=enc.encode(chunks[0]).length;
+ objs.forEach(o=>{
+  offsets.push(bytePos);
+  chunks.push(o);
+  bytePos+=enc.encode(o).length;
+ });
+ const xrefStart=bytePos;
+ let xref=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+ for(let i=1;i<=objs.length;i++)xref+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+ xref+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+ chunks.push(xref);
+ return new Blob(chunks,{type:"application/pdf"});
+}
+function downloadReportPdf(){
+ if(!lastReportData)return;
+ const blob=buildReportPdf(lastReportData);
+ const url=URL.createObjectURL(blob);
+ const slug=(lastReportData.domain||"interview").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=`bhidu-${slug||"interview"}-report.pdf`;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),15000);
+}
 async function finish(closingLine=""){
  const id=++run,box=$("report"),spoken=(closingLine||"").trim();
- release(!!spoken);busy=false;show("result");$("retry").hidden=true;
+ release(!!spoken);busy=false;lastReportData=null;$("downloadPdf").hidden=true;show("result");$("retry").hidden=true;
  if(spoken){
   $("closingText").textContent=spoken;
   $("closingBox").hidden=false;
@@ -926,6 +1086,9 @@ async function finish(closingLine=""){
   if(id!==run)return;
   if(!res.ok)throw new Error(readError(res,data));
   renderReport(data,box);
+  const domText=($("domainTag")?.textContent||"").replace(/^Domain:\s*/i,"").trim()||$("domain")?.value||"";
+  lastReportData={...data,domain:domText,experience:$("level")?.value||"",generatedAt:new Date().toLocaleString()};
+  $("downloadPdf").hidden=false;
  }catch(x){
   if(id===run){
    box.textContent="The report could not be generated: "+(x&&x.message?x.message:"Unknown error");
@@ -934,7 +1097,7 @@ async function finish(closingLine=""){
  }
 }
 function resetToHome(){
- run++;interviewId=null;currentQuestion="";resumeDraft="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;retryCount=0;n=0;busy=false;micReady=false;
+ run++;interviewId=null;currentQuestion="";resumeDraft="";spokenAnswer="";pendingAnswer=null;hasSubmittedAnswer=false;lastReportData=null;updateQuizReportButton();$("downloadPdf").hidden=true;retryCount=0;n=0;busy=false;micReady=false;
  pendingMood=null;pendingTalk=false;
  release(false);
  if(avatarReady)bhiduReact("idle");
@@ -947,6 +1110,11 @@ function resetToHome(){
  $("msg").textContent="Allow your microphone to test audio and start the interview.";
  showHome();
 }
+$("genReportQuiz").onclick=()=>{
+ if(!hasSubmittedAnswer)return;
+ finish("Thank you for practising with me today! That wraps up our mock interview. Let me put together your detailed report now.");
+};
+$("downloadPdf").onclick=downloadReportPdf;
 $("exitQuiz").onclick=()=>{
  if(hasSubmittedAnswer){
   if(!confirm("Exit this interview and view your report?"))return;
